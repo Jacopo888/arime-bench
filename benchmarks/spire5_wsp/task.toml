@@ -1,0 +1,21 @@
+version = "1.0"
+
+[metadata]
+author_name = "Arime Labs"
+author_email = "jacopodabundo@gmail.com"
+difficulty = "hard"
+category = "weight-space-programming"
+tags = ["wsp", "abstract-strategy", "value-net", "zero-gradient", "pareto"]
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+timeout_sec = 180.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 2
+memory = "4G"
+storage = "10G"
+allow_internet = false

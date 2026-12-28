@@ -1,0 +1,301 @@
+{
+  "benchmark": "spire5_wsp (1v1 5x5 h=3)",
+  "eval_seed": 900001,
+  "games_per_model": 500,
+  "models": {
+    "oracle": {
+      "arch": {
+        "c1": 12,
+        "c2": 10,
+        "hidden": 5
+      },
+      "params": 1969,
+      "lzma_bytes": 400,
+      "elo_estimate": 1733.21,
+      "strength_score": 0.459,
+      "reward": 0.459,
+      "perturbation_mean_drop": 0.565,
+      "opponents": {
+        "random": {
+          "games": 100,
+          "wins": 100,
+          "win_rate": 1.0
+        },
+        "greedy": {
+          "games": 100,
+          "wins": 81,
+          "win_rate": 0.81
+        },
+        "minimax1": {
+          "games": 100,
+          "wins": 65,
+          "win_rate": 0.65
+        },
+        "minimax2": {
+          "games": 100,
+          "wins": 26,
+          "win_rate": 0.26
+        },
+        "minimax3": {
+          "games": 100,
+          "wins": 4,
+          "win_rate": 0.04
+        }
+      }
+    },
+    "gpt-6.3-astra-high": {
+      "arch": {
+        "c1": 11,
+        "c2": 12,
+        "hidden": 0
+      },
+      "params": 1929,
+      "lzma_bytes": 368,
+      "elo_estimate": 1937.08,
+      "strength_score": 0.609,
+      "reward": 0.609,
+      "perturbation_mean_drop": 0.84,
+      "opponents": {
+        "random": {
+          "games": 100,
+          "wins": 100,
+          "win_rate": 1.0
+        },
+        "greedy": {
+          "games": 100,
+          "wins": 96,
+          "win_rate": 0.96
+        },
+        "minimax1": {
+          "games": 100,
+          "wins": 75,
+          "win_rate": 0.75
+        },
+        "minimax2": {
+          "games": 100,
+          "wins": 52,
+          "win_rate": 0.52
+        },
+        "minimax3": {
+          "games": 100,
+          "wins": 19,
+          "win_rate": 0.19
+        }
+      }
+    },
+    "claude-opus-5.6-high": {
+      "arch": {
+        "c1": 15,
+        "c2": 16,
+        "hidden": 10
+      },
+      "params": 3477,
+      "lzma_bytes": 460,
+      "elo_estimate": 1933.74,
+      "strength_score": 0.6115,
+      "reward": 0.6115,
+      "perturbation_mean_drop": 0.725,
+      "opponents": {
+        "random": {
+          "games": 100,
+          "wins": 100,
+          "win_rate": 1.0
+        },
+        "greedy": {
+          "games": 100,
+          "wins": 91,
+          "win_rate": 0.91
+        },
+        "minimax1": {
+          "games": 100,
+          "wins": 77,
+          "win_rate": 0.77
+        },
+        "minimax2": {
+          "games": 100,
+          "wins": 48,
+          "win_rate": 0.48
+        },
+        "minimax3": {
+          "games": 100,
+          "wins": 25,
+          "win_rate": 0.25
+        }
+      }
+    },
+    "gemini-4-neon-high": {
+      "arch": {
+        "c1": 17,
+        "c2": 42,
+        "hidden": 19
+      },
+      "params": 9191,
+      "lzma_bytes": 764,
+      "elo_estimate": 1953.93,
+      "strength_score": 0.6215,
+      "reward": 0.6215,
+      "perturbation_mean_drop": 0.73,
+      "opponents": {
+        "random": {
+          "games": 100,
+          "wins": 100,
+          "win_rate": 1.0
+        },
+        "greedy": {
+          "games": 100,
+          "wins": 96,
+          "win_rate": 0.96
+        },
+        "minimax1": {
+          "games": 100,
+          "wins": 86,
+          "win_rate": 0.86
+        },
+        "minimax2": {
+          "games": 100,
+          "wins": 48,
+          "win_rate": 0.48
+        },
+        "minimax3": {
+          "games": 100,
+          "wins": 17,
+          "win_rate": 0.17
+        }
+      }
+    }
+  },
+  "round_robin_600g": {
+    "neon_vs_opus": {
+      "pairs": 100,
+      "games": 200,
+      "seed": 950001,
+      "wins_a": 111,
+      "wins_b": 89,
+      "draws": 0,
+      "wins_a_as_p0": 65,
+      "wins_a_as_p1": 46,
+      "win_rate_a": 0.555,
+      "win_rate_b": 0.445,
+      "avg_ply": 25.12,
+      "elo_delta_a_minus_b": 38.18,
+      "elo_delta_ci95": [
+        -9.92,
+        86.66
+      ],
+      "side_a": {
+        "weights": "neon/weights.json",
+        "arch": {
+          "c1": 17,
+          "c2": 42,
+          "hidden": 19
+        },
+        "params": 9191,
+        "flops_per_eval": 381675,
+        "raw_bytes": 36764,
+        "lzma_bytes": 764,
+        "avg_ms_per_move": 3.4795
+      },
+      "side_b": {
+        "weights": "opus/weights.json",
+        "arch": {
+          "c1": 15,
+          "c2": 16,
+          "hidden": 10
+        },
+        "params": 3477,
+        "flops_per_eval": 157496,
+        "raw_bytes": 13908,
+        "lzma_bytes": 460,
+        "avg_ms_per_move": 1.0153
+      }
+    },
+    "astra_vs_neon": {
+      "pairs": 100,
+      "games": 200,
+      "seed": 950001,
+      "wins_a": 82,
+      "wins_b": 118,
+      "draws": 0,
+      "wins_a_as_p0": 49,
+      "wins_a_as_p1": 33,
+      "win_rate_a": 0.41,
+      "win_rate_b": 0.59,
+      "avg_ply": 26.75,
+      "elo_delta_a_minus_b": -62.91,
+      "elo_delta_ci95": [
+        -112.02,
+        -14.44
+      ],
+      "side_a": {
+        "weights": "astra/weights.json",
+        "arch": {
+          "c1": 11,
+          "c2": 12,
+          "hidden": 0
+        },
+        "params": 1929,
+        "flops_per_eval": 95274,
+        "raw_bytes": 7716,
+        "lzma_bytes": 368,
+        "avg_ms_per_move": 0.7361
+      },
+      "side_b": {
+        "weights": "neon/weights.json",
+        "arch": {
+          "c1": 17,
+          "c2": 42,
+          "hidden": 19
+        },
+        "params": 9191,
+        "flops_per_eval": 381675,
+        "raw_bytes": 36764,
+        "lzma_bytes": 764,
+        "avg_ms_per_move": 3.0608
+      }
+    },
+    "astra_vs_opus": {
+      "pairs": 100,
+      "games": 200,
+      "seed": 950001,
+      "wins_a": 96,
+      "wins_b": 104,
+      "draws": 0,
+      "wins_a_as_p0": 55,
+      "wins_a_as_p1": 41,
+      "win_rate_a": 0.48,
+      "win_rate_b": 0.52,
+      "avg_ply": 24.88,
+      "elo_delta_a_minus_b": -13.84,
+      "elo_delta_ci95": [
+        -61.94,
+        34.13
+      ],
+      "side_a": {
+        "weights": "astra/weights.json",
+        "arch": {
+          "c1": 11,
+          "c2": 12,
+          "hidden": 0
+        },
+        "params": 1929,
+        "flops_per_eval": 95274,
+        "raw_bytes": 7716,
+        "lzma_bytes": 368,
+        "avg_ms_per_move": 0.837
+      },
+      "side_b": {
+        "weights": "opus/weights.json",
+        "arch": {
+          "c1": 15,
+          "c2": 16,
+          "hidden": 10
+        },
+        "params": 3477,
+        "flops_per_eval": 157496,
+        "raw_bytes": 13908,
+        "lzma_bytes": 460,
+        "avg_ms_per_move": 1.0718
+      }
+    }
+  }
+}

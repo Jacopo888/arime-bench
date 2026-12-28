@@ -1,0 +1,22 @@
+[workspace]
+
+[package]
+name = "spire5"
+version = "0.1.0"
+edition = "2021"
+description = "Clean-room Spire 5x5 Weight-Space Programming (WSP) engine and evaluator"
+
+[[bin]]
+name = "spire5"
+path = "src/bin/spire5.rs"
+
+[[bin]]
+name = "spire5-eval"
+path = "src/bin/spire5_eval.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

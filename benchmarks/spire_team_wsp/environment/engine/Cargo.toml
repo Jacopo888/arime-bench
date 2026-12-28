@@ -1,0 +1,22 @@
+[workspace]
+
+[package]
+name = "spire_team"
+version = "0.1.0"
+edition = "2021"
+description = "Clean-room parametric 2v2 Spire engine for direct multi-agent play and Multi-Agent WSP"
+
+[[bin]]
+name = "spire-team"
+path = "src/bin/spire_team.rs"
+
+[[bin]]
+name = "spire-team-eval"
+path = "src/bin/spire_team_eval.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

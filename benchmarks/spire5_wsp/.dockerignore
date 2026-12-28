@@ -1,0 +1,7 @@
+tests/
+solution/
+engine/target/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/

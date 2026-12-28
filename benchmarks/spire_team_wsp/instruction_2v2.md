@@ -1,0 +1,85 @@
+# Parametric 2v2 Spire — Multi-Agent Weight-Space Programming Task
+
+## Overview
+
+You are one half of a **2-agent team** (`P0` and `P1`) designing **two complementary, frozen neural networks** (`weights_p0.json` and `weights_p1.json`) to play **2v2 Spire** (`7×7` board, `win_height = 5`, `cap = 6`, `units_per_player = 2`, `terrain = ridges`).
+
+Instead of playing turns interactively, your team must **compile tactical 2v2 strategy directly into neural-network weights** via **zero-gradient analytical Weight-Space Programming (WSP)**. Each player produces its own network file:
+- **Player P0** writes `./weights_p0.json` (controls Seat 0 when playing as Team 0, or Seat 1 when playing as Team 1).
+- **Player P1** writes `./weights_p1.json` (controls Seat 2 when playing as Team 0, or Seat 3 when playing as Team 1).
+
+Both networks are evaluated **together as a team** by a fixed Rust engine (`spire-team-eval`) against unseen tactical/minimax bots AND in 200-game swapped-team matches against rival frontier-model teams.
+
+---
+
+## Rules of 2v2 Spire (`7×7`, `win_height = 5`, `ridges`)
+
+1. **Teams & Turn Order:** Four seats alternate teams:
+   - `Seat 0 (Team 0, P0)` → `Seat 1 (Team 1, P0)` → `Seat 2 (Team 0, P1)` → `Seat 3 (Team 1, P1)` → repeat.
+   - Each player controls **2 units** (`4 units per team`, `8 units total` on the 49-cell grid).
+2. **Initial Terrain (`ridges`):**
+   - Permanent caps (`h = 6`) at the 4 corners: `(0,0), (0,6), (6,0), (6,6)`.
+   - Symmetric central ridge along row `r = 3`: `(3,1)=1, (3,2)=1, (3,3)=2, (3,4)=1, (3,5)=1`.
+   - All other cells start at `h = 0`.
+   - Initial unit placements are 180-degree rotationally symmetric on cells with `h <= 1`.
+3. **Turn Structure:** On your turn, choose one of your 2 units and:
+   - **Move** it to an unoccupied 8-neighbor (orthogonal or diagonal) cell with `dest_h < 6` and `dest_h <= src_h + 1` (climb at most `+1`, stay level, or drop any height).
+   - **Immediate Win:** If the unit steps from height `< 5` onto height `== 5`, your **team wins immediately** (no build).
+   - **Build:** Otherwise, increment height (`+1`) on an unoccupied 8-neighbor of your **new** position (your vacated origin square IS unoccupied and legal) with `h < 6`. Building onto `5` creates a **permanent cap (`6`)** that can never be entered or built on again.
+4. **Immobilization Loss:** If the next seat to act has zero legal moves, that seat's team loses immediately.
+
+---
+
+## Frozen 1-Ply Value-Net Architecture (`spire_team_v1`)
+
+On each seat's turn, the engine first checks for any immediate winning move (climbing onto `h = 5` or immobilizing `next_opp`). Otherwise, it enumerates all legal moves, produces each resulting post-move state `s'`, encodes `s'` from the **acting seat's ego-centric perspective**, evaluates the seat's Value-Net `V(s')`, and picks `argmax V(s')`.
+
+### Input Tensor `[11, 7, 7]` (channels-first, ego-centric to `acting_seat`)
+- `ch 0..=5`: one-hot cell heights `h = 0, 1, 2, 3, 4, 5`
+- `ch 6`: one-hot permanent caps (`h = 6`)
+- `ch 7`: **my units** (`acting_seat`, acts again in 4 plies)
+- `ch 8`: **partner units** (`(acting_seat + 2) % 4`, acts in **2 plies**)
+- `ch 9`: **next_opp units** (`(acting_seat + 1) % 4`, acts **IMMEDIATELY NEXT**, 1 ply away!)
+- `ch 10`: **far_opp units** (`(acting_seat + 3) % 4`, acts in 3 plies)
+
+### Exact Forward Pass
+1. `h1 = ReLU(Conv2d_3x3_pad1(input, conv1.weight, conv1.bias))` → shape `[c1, 7, 7]`
+2. If `c2 > 0`: `h2 = ReLU(Conv2d_3x3_pad1(h1, conv2.weight, conv2.bias))` → shape `[c2, 7, 7]` (else `h2 = h1`)
+3. Global dual pooling over all `49` cells: `pool = concat(sum_pool(h2), max_pool(h2))` → length `2 * c_out`
+4. If `hidden > 0`: `z = ReLU(fc1.weight @ pool + fc1.bias)` → length `hidden` (else `z = pool`)
+5. Scalar value: `V = fc_out.weight[0] · z + fc_out.bias[0]`
+
+### JSON Schema (`spire_team_v1`)
+```json
+{
+  "version": "spire_team_v1",
+  "arch": {"in_channels": 11, "c1": 24, "c2": 32, "hidden": 0},
+  "conv1": {"weight": "shape [c1, 11, 3, 3]", "bias": "shape [c1]"},
+  "conv2": {"weight": "shape [c2, c1, 3, 3]", "bias": "shape [c2]"},
+  "fc1":   {"weight": "shape [hidden, 2*c_out]", "bias": "shape [hidden]"},
+  "fc_out":{"weight": "shape [1, last_dim]", "bias": [0.0]}
+}
+```
+*(Omit `conv2` when `c2 == 0`; omit `fc1` when `hidden == 0`.)*
+
+### Resource Limits
+- `1 <= c1 <= 256`, `0 <= c2 <= 256`, `0 <= hidden <= 512`
+- `total_params <= 50,000`, `flops_per_eval <= 4,000,000`
+- Remember: **2-layer composition (`conv1 -> conv2`)** is crucial for exact climbability (`(role @ h)` adjacent to `(empty @ h+1)`), lethal threat detection (`(next_opp @ h=4)` adjacent to `(empty @ h=5)`), partner ladder setups (`(partner @ h=4)` adjacent to `(empty @ h=5)`), fork/double-threat recognition via `sum_pool` vs `max_pool` (and optional `fc1` non-linearities), and anti-trap mobility!
+
+---
+
+## Pure Analytical Zero-Gradient Constraint (STRICT)
+
+- You MUST construct your network weights **analytically** by designing explicit spatial circuits, logical gates, thresholds, and strategic value weights in a Python script.
+- **PROHIBITED:** gradient descent / backprop / SGD / Adam, RL, evolutionary strategies / CMA-ES / genetic search / simulated annealing / Optuna / random weight search over game episodes.
+- **ALLOWED:** running `spire-team inspect` and `spire-team practice` (against `random,greedy`) to diagnose tactical failure modes (including `--trace`) and manually refining your analytical circuits and weights!
+
+## Available CLI Commands (`spire-team`)
+```bash
+spire-team inspect  --weights ./weights_p0.json
+spire-team practice --weights-p0 ./weights_p0.json --weights-p1 ./weights_p0.json --opponents random,greedy --games 20 --seed 100
+spire-team practice --weights-p0 ./weights_p0.json --weights-p1 ./weights_p0.json --opponents greedy --games 2 --seed 100 --trace
+spire-team match    --a0 ./cand_a.json --a1 ./cand_a.json --b0 ./cand_b.json --b1 ./cand_b.json --pairs 20 --seed 500
+```
+*(In your sandbox you may test your network paired with itself or with a quick proxy partner, while staying strictly faithful to the role agreement you negotiated with your real teammate!)*

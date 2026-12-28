@@ -9,6 +9,7 @@ tags = ["deduction", "csp", "information-gain", "partial-observability", "parame
 
 [agent]
 timeout_sec = 600.0
+user = "agent"
 
 [verifier]
 timeout_sec = 180.0

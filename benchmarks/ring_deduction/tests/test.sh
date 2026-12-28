@@ -12,10 +12,20 @@ EVAL_SEED="${EVAL_SEED:-920001}"
 
 mkdir -p "${VERIFIER_OUT}"
 
+# In the container the verifier is root and the submitted agent is not: it cannot read this
+# directory, the evaluator or its environment, so the hidden seed stays out of its reach.
+RUN_AS=""
+if [[ "$(id -u)" == 0 ]] && id agent >/dev/null 2>&1; then
+    TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    chown -R root:root "${TESTS_DIR}"
+    chmod 700 "${TESTS_DIR}"
+    RUN_AS="setpriv --reuid=agent --regid=agent --init-groups --no-new-privs --reset-env "
+fi
+
 write_fail() {
     local reason="$1"
     echo "0.0" > "${VERIFIER_OUT}/reward.txt"
-    python3 -c '
+    python3 -I -c '
 import json, sys
 out_dir, reason = sys.argv[1], sys.argv[2]
 with open(f"{out_dir}/reward.json", "w", encoding="utf-8") as f:
@@ -31,13 +41,22 @@ if [[ ! -f "${AGENT_PATH}" ]]; then
     write_fail "missing agent script at ${AGENT_PATH}"
 fi
 
-if ! EVAL_JSON="$("${EVAL_BIN}" eval --cmd "python3 ${AGENT_PATH}" --games "${EVAL_GAMES}" --seed "${EVAL_SEED}")"; then
+EVAL_STATUS=0
+EVAL_JSON="$(RING_DEDUCT_EVAL_SEED="${EVAL_SEED}" "${EVAL_BIN}" eval --cmd "${RUN_AS}python3 ${AGENT_PATH}" --games "${EVAL_GAMES}")" || EVAL_STATUS=$?
+
+# Nothing the agent left running, or wrote in the output directory, may touch the reward.
+if [[ -n "${RUN_AS}" ]]; then
+    ${RUN_AS} sh -c 'kill -s KILL -- -1' || true
+fi
+rm -rf "${VERIFIER_OUT}"/{reward.txt,reward.json,eval_report.json}
+
+if (( EVAL_STATUS != 0 )); then
     write_fail "ring-deduct-eval failed execution"
 fi
 
 printf '%s\n' "${EVAL_JSON}" > "${VERIFIER_OUT}/eval_report.json"
 
-python3 -c '
+python3 -I -c '
 import json, sys
 
 out_dir = sys.argv[1]

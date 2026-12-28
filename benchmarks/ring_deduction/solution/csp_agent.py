@@ -113,6 +113,10 @@ def clue_holds(b: tuple[int, int, int, int, int], clue: dict) -> bool:
     return True
 
 
+# Equal-value actions keep the first one found; float rounding differs between Python versions.
+TIE_EPS = 1e-9
+
+
 def entropy(counts: Counter) -> float:
     tot = sum(counts.values())
     if tot <= 1:
@@ -193,7 +197,7 @@ def main() -> None:
                         # Tie-break with full-board entropy
                         board_ig = entropy(Counter({k_: sum(c.values()) for k_, c in buckets.items()}))
                         val = (ig_sol * 3.0 + board_ig * 0.4) / cost
-                        if val > best_score:
+                        if val > best_score + TIE_EPS:
                             best_score = val
                             best_act = {"type": "survey", "kind": KINDS[k], "start": start, "len": length}
 
@@ -216,7 +220,7 @@ def main() -> None:
                     ig_sol = cur_sol_h - exp_rem_h
                     board_ig = entropy(Counter({k_: sum(c.values()) for k_, c in buckets_p.items()}))
                     val = (ig_sol * 3.0 + board_ig * 0.4) / 4.0
-                    if val > best_score:
+                    if val > best_score + TIE_EPS:
                         best_score = val
                         best_act = {"type": "probe", "sector": sec}
 

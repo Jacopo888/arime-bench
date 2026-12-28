@@ -4,6 +4,26 @@ use ring_deduct::protocol::{parse_action_json, run_agent_suite};
 use ring_deduct::ring::{universe, Episode, MAX_PROBES, MAX_TIME, N_RESEARCH, N_SECTORS};
 use std::io::{self, BufRead, Write};
 
+/// Practice puzzles use seeds below this bound; the verifier's suite lies outside it.
+const PRACTICE_SEED_LIMIT: u64 = 100_000;
+
+fn check_practice_seeds(seed: u64, games: u64) -> Result<(), String> {
+    match seed.checked_add(games) {
+        Some(end) if end <= PRACTICE_SEED_LIMIT => Ok(()),
+        _ => Err(format!(
+            "practice seeds must stay within 0..={}",
+            PRACTICE_SEED_LIMIT - 1
+        )),
+    }
+}
+
+fn exit_on_error(result: Result<(), String>) {
+    if let Err(e) = result {
+        eprintln!("{e}");
+        std::process::exit(2);
+    }
+}
+
 fn print_help() {
     println!(
         "ring-deduct — Parametric 10-Sector Ring Deduction CLI (Agent)\n\
@@ -11,7 +31,9 @@ fn print_help() {
          USAGE:\n\
            ring-deduct rules\n\
            ring-deduct practice --cmd \"python3 ./agent.py\" [--games 12] [--seed 100]\n\
-           ring-deduct interactive [--seed 100]\n"
+           ring-deduct interactive [--seed 100]\n\
+         \n\
+         Seeds for practice and interactive play: 0..=99999.\n"
     );
 }
 
@@ -66,6 +88,7 @@ fn main() {
                 eprintln!("practice capped at 30 games");
                 std::process::exit(2);
             }
+            exit_on_error(check_practice_seeds(seed, games as u64));
             match run_agent_suite(&cmd, games, seed) {
                 Ok(s) => println!(
                     "{{\"suite\":\"practice\",\"seed\":{},\"games\":{},\"solved\":{},\"solve_rate\":{:.4},\"mean_score\":{:.4},\"avg_time_used\":{:.2},\"avg_probes_used\":{:.2},\"total_illegal\":{}}}",
@@ -82,6 +105,7 @@ fn main() {
             if args.len() >= 4 && args[2] == "--seed" {
                 seed = args[3].parse().unwrap_or(100);
             }
+            exit_on_error(check_practice_seeds(seed, 1));
             let mut ep = Episode::new(seed);
             let stdout = io::stdout();
             let mut out = stdout.lock();
@@ -106,5 +130,19 @@ fn main() {
             eprintln!("unknown subcommand: {other}");
             std::process::exit(2);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn practice_refuses_seeds_outside_its_range() {
+        assert!(check_practice_seeds(100, 12).is_ok());
+        assert!(check_practice_seeds(PRACTICE_SEED_LIMIT - 1, 1).is_ok());
+        assert!(check_practice_seeds(PRACTICE_SEED_LIMIT - 1, 2).is_err());
+        assert!(check_practice_seeds(PRACTICE_SEED_LIMIT, 1).is_err());
+        assert!(check_practice_seeds(u64::MAX, 1).is_err());
     }
 }

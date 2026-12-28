@@ -12,7 +12,11 @@ FROM python:3.11-slim-bookworm
 
 COPY --from=builder /build/engine/target/release/ring-deduct /usr/local/bin/ring-deduct
 COPY --from=builder /build/engine/target/release/ring-deduct-eval /usr/local/libexec/ring-deduct-eval
-RUN chmod +x /usr/local/bin/ring-deduct /usr/local/libexec/ring-deduct-eval && mkdir -p /workspace
+# The model works as the unprivileged user `agent` (see task.toml); only root can read the verifier.
+RUN chmod 755 /usr/local/bin/ring-deduct \
+    && chmod 700 /usr/local/libexec/ring-deduct-eval \
+    && useradd --create-home agent \
+    && install -d -o agent -g agent /workspace
 
 WORKDIR /workspace
 CMD ["bash"]

@@ -702,8 +702,8 @@ mod tests {
 
     #[test]
     fn deterministic_generation_identical() {
-        let p1 = generate_puzzle(920001);
-        let p2 = generate_puzzle(920001);
+        let p1 = generate_puzzle(4242);
+        let p2 = generate_puzzle(4242);
         assert_eq!(p1.board, p2.board);
         assert_eq!(p1.starting_exclusions, p2.starting_exclusions);
         assert_eq!(p1.research, p2.research);

@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | **1v1 Spire WSP** | [`benchmarks/spire5_wsp/`](benchmarks/spire5_wsp/) | Single-agent zero-gradient neural compilation (`<=50k` params) | 500 swapped games (`random` → `minimax3`) + perturbation audit | `solution/solve.sh` (`1733 Elo`, `400 B`) |
 | **2v2 Parametric Spire WSP** | [`benchmarks/spire_team_wsp/`](benchmarks/spire_team_wsp/) | Paired 1-Agent Solo vs. 2-Agent Coordinated neural compilation (`<=50k` params/seat) | 120 swapped games (`random` → `tactical2`) + 200-game H2H + perturbation audit | `solution/solve.sh` (`1208` / `1298 Elo`) |
-| **10-Sector Ring Deduction** | [`benchmarks/ring_deduction/`](benchmarks/ring_deduction/) | Interactive / programmatic partial-information cyclic CSP deduction (`1,180` valid rings, 5 classes) | 50 hidden puzzles (`seed=920001`), budget `18` time units (`0/50` random & probe+guess baselines) | `solution/solve.sh` (`50/50`, `reward=0.811`, `11.56` avg time; `100/100` OOS) |
+| **10-Sector Ring Deduction** | [`benchmarks/ring_deduction/`](benchmarks/ring_deduction/) | Interactive / programmatic partial-information cyclic CSP deduction (`1,180` valid rings, 5 classes) | 50 hidden puzzles, kept out of the agent's practice range, budget `18` time units (`0/50` random & probe+guess baselines) | `solution/solve.sh` (`50/50`, `reward=0.810`, `11.60` avg time; `100/100` OOS) |
 
 All three benchmarks ship **zero-dependency Rust engines** compiled into two strictly separated binaries:
 - Agent-visible CLI (`spire5` / `spire-team` / `ring-deduct`): `inspect` or `rules`, bounded `practice`, and `match` or `interactive` stdio play.
@@ -64,7 +64,7 @@ WORKSPACE=/tmp/wsp_demo VERIFIER_OUT=/tmp/wsp_logs \
   SPIRE_TEAM_EVAL_BIN=benchmarks/spire_team_wsp/environment/engine/target/release/spire-team-eval \
   EVAL_PAIRS=5 bash benchmarks/spire_team_wsp/tests/test.sh
 
-# 10-Sector Ring Deduction (50 hidden puzzles, seed=920001)
+# 10-Sector Ring Deduction (50 hidden puzzles)
 cargo build --release --bins --manifest-path benchmarks/ring_deduction/environment/engine/Cargo.toml
 AGENT_PATH=/tmp/ring_agent.py bash benchmarks/ring_deduction/solution/solve.sh
 AGENT_PATH=/tmp/ring_agent.py VERIFIER_OUT=/tmp/ring_logs \
@@ -78,6 +78,13 @@ docker build benchmarks/spire5_wsp/environment/ -t arime-spire5-wsp
 docker build benchmarks/spire_team_wsp/environment/ -t arime-spire-team-wsp
 docker build benchmarks/ring_deduction/environment/ -t arime-ring-deduction
 ```
+
+### 4. Run a Task End to End with Harbor
+```bash
+pip install harbor
+harbor run -p benchmarks/ring_deduction -a oracle -e docker
+```
+Checked on 28 December 2026 with Harbor `0.31.0` and Docker `29.1.3`: the reference oracle scores `0.459` on `spire5_wsp`, `0.152` on `spire_team_wsp` (Solo) and `0.810` on `ring_deduction`.
 
 ---
 

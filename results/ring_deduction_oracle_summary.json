@@ -25,10 +25,10 @@
       "analytical_csp_ig_oracle": {
         "solved": 50,
         "solve_rate": 1.0,
-        "mean_score": 0.811,
-        "reward": 0.811,
+        "mean_score": 0.81,
+        "reward": 0.81,
         "passed": true,
-        "avg_time_used": 11.56,
+        "avg_time_used": 11.6,
         "avg_probes_used": 0.0,
         "total_illegal": 0
       },
@@ -60,10 +60,10 @@
     "analytical_csp_ig_oracle": {
       "solved": 100,
       "solve_rate": 1.0,
-      "mean_score": 0.79525,
-      "reward": 0.79525,
+      "mean_score": 0.79475,
+      "reward": 0.79475,
       "passed": true,
-      "avg_time_used": 12.19,
+      "avg_time_used": 12.21,
       "avg_probes_used": 0.0,
       "total_illegal": 0
     }

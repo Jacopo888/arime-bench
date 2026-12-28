@@ -4,7 +4,7 @@
 
 Design and write an autonomous deduction agent in `/workspace/agent.py` (invoked as `python3 /workspace/agent.py`) that plays **10-Sector Ring Deduction** over a deterministic stdio JSONL protocol.
 
-Your agent must locate a hidden **`phantom`** sector and identify its exact cyclic neighbors (`left` and `right`) under a strict **18-unit time budget**, balancing information gain against action time costs. The Harbor verifier evaluates `/workspace/agent.py` across **50 unseen hidden puzzles** (`seed = 920001`).
+Your agent must locate a hidden **`phantom`** sector and identify its exact cyclic neighbors (`left` and `right`) under a strict **18-unit time budget**, balancing information gain against action time costs. The Harbor verifier evaluates `/workspace/agent.py` on **50 hidden puzzles** that are not among the practice puzzles.
 
 ---
 
@@ -52,6 +52,7 @@ On each turn, write **one raw JSON action** to `stdout` (flush immediately) and 
   $$\text{score} = 0.65 + 0.35 \cdot \mathrm{clamp}\!\left(\frac{18 - \text{time\_used}}{14},\; 0,\; 1\right)$$
 - Incorrect `locate`, budget exhaustion, or 5 illegal actions: `score = 0.0`.
 - Pass gate: `solve_rate >= 0.90` and `total_illegal == 0` across 50 hidden puzzles.
+- During verification `agent.py` is started once per puzzle, as the unprivileged user `agent`, with a clean environment and Python 3.11 (standard library only).
 
 ## Available CLI Commands (`ring-deduct`)
 ```bash
@@ -59,3 +60,4 @@ ring-deduct rules
 ring-deduct practice --cmd "python3 /workspace/agent.py" --games 12 --seed 100
 ring-deduct interactive --seed 100
 ```
+Practice and interactive play accept seeds `0..=99999` (at most 30 games per practice run).

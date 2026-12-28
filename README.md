@@ -17,7 +17,7 @@
 
 | Benchmark | Path | Task Type | Verifier Ladder | Reference Oracle |
 |---|---|---|---|---|
-| **1v1 Spire WSP** | [`benchmarks/spire5_wsp/`](benchmarks/spire5_wsp/) | Single-agent zero-gradient neural compilation (`<=20k` params) | 500 swapped games (`random` → `minimax3`) + perturbation audit | `solution/solve.sh` (`1733 Elo`, `400 B`) |
+| **1v1 Spire WSP** | [`benchmarks/spire5_wsp/`](benchmarks/spire5_wsp/) | Single-agent zero-gradient neural compilation (`<=50k` params) | 500 swapped games (`random` → `minimax3`) + perturbation audit | `solution/solve.sh` (`1733 Elo`, `400 B`) |
 | **2v2 Parametric Spire WSP** | [`benchmarks/spire_team_wsp/`](benchmarks/spire_team_wsp/) | Paired 1-Agent Solo vs. 2-Agent Coordinated neural compilation (`<=50k` params/seat) | 120 swapped games (`random` → `tactical2`) + 200-game H2H + perturbation audit | `solution/solve.sh` (`1208` / `1298 Elo`) |
 
 Both benchmarks ship **zero-dependency Rust engines** compiled into two strictly separated binaries:
@@ -72,4 +72,4 @@ docker build benchmarks/spire_team_wsp/environment/ -t arime-spire-team-wsp
 
 ## License
 
-MIT License — see [`LICENSE`](LICENSE). All code, engines, and rulebooks are 100% original clean-room implementations with zero third-party trademarks or assets.
+MIT License — see [`LICENSE`](LICENSE). The code and rule texts in this repository were written for this project and contain no third-party code or artwork.

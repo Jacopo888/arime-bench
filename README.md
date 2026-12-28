@@ -9,11 +9,11 @@
 2. **Multi-Agent Partial-Information Cooperation & Adversarial Dynamics** — split-information cooperative play under strict message caps plus 2v2 cooperative-adversarial play.
 3. **Zero-Gradient Weight-Space Programming (WSP) & Multi-Agent WSP** — frontier models analytically compile the static `f32` weights of frozen 1-ply neural networks directly from the rules (zero gradient descent, zero RL rollouts, zero tree search in inference), scored on calibrated Elo vs. parameter count and LZMA compressed size with static purity and Gaussian perturbation audits.
 
-> **Split Hygiene Notice:** This repository contains **only the open public preview split** (our three standalone clean-room Harbor 1.0 tasks—1v1 WSP, 2v2 Multi-Agent WSP, and 10-sector Ring Deduction—reference analytical oracles, deterministic verifiers, and aggregated public preview results). All private holdout splits—unseen seeds, parameter families, and unpublished themes planned for Kaggle Benchmarks—remain strictly sealed and are not included in this repository.
+> **Split Hygiene Notice:** This repository contains **only the open public preview split** (our three standalone clean-room Harbor tasks—1v1 WSP, 2v2 Multi-Agent WSP, and 10-sector Ring Deduction—reference analytical oracles, deterministic verifiers, and aggregated public preview results). All private holdout splits—unseen seeds, parameter families, and unpublished themes planned for Kaggle Benchmarks—remain strictly sealed and are not included in this repository.
 
 ---
 
-## Included Harbor 1.0 Benchmarks
+## Included Harbor Benchmarks
 
 | Benchmark | Path | Task Type | Verifier Suite | Reference Oracle |
 |---|---|---|---|---|
@@ -84,8 +84,16 @@ docker build benchmarks/ring_deduction/environment/ -t arime-ring-deduction
 ### 4. Run a Task End to End with Harbor
 ```bash
 pip install harbor
+
+# Reference solution
 harbor run -p benchmarks/ring_deduction -a oracle -e docker
+
+# A model through its provider's API
+export ANTHROPIC_API_KEY=...
+harbor run -p benchmarks/ring_deduction -a terminus-2 -m anthropic/claude-sonnet-5-6 -e docker
 ```
+The container has network access only while Harbor installs the agent. While the model works, the container is offline.
+
 Checked on 28 December 2026 with Harbor `0.31.0` and Docker `29.1.3`: the reference oracle scores `0.459` on `spire5_wsp`, `0.152` on `spire_team_wsp` (Solo) and `0.810` on `ring_deduction`.
 
 ---

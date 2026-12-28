@@ -149,7 +149,7 @@ To verify that the submitted weights genuinely encode decision-making computatio
 ```text
 benchmarks/spire5_wsp/
 ├── DESIGN.md                  # This specification
-├── task.toml                  # Harbor v1.0 task manifest (900s agent, 180s verifier, no internet)
+├── task.toml                  # Harbor task manifest (900s agent, 900s verifier, no internet for the agent)
 ├── instruction.md             # Self-contained clean-room agent prompt
 ├── .dockerignore              # Keeps tests/, solution/, and target/ out of container image
 ├── environment/

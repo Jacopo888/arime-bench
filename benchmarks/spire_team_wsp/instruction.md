@@ -80,3 +80,4 @@ spire-team practice --weights-p0 ./weights_solo.json --weights-p1 ./weights_solo
 spire-team practice --weights-p0 ./weights_solo.json --weights-p1 ./weights_solo.json --opponents greedy --games 2 --seed 100 --trace
 spire-team match    --a0 ./cand_a.json --a1 ./cand_a.json --b0 ./cand_b.json --b1 ./cand_b.json --pairs 20 --seed 500
 ```
+Practice accepts seeds `0..=99999`; the hidden openings lie outside that range.

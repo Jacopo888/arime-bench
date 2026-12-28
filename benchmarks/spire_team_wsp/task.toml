@@ -9,6 +9,7 @@ tags = ["wsp", "multi-agent", "2v2", "abstract-strategy", "value-net", "zero-gra
 
 [agent]
 timeout_sec = 720.0
+user = "agent"
 
 [verifier]
 timeout_sec = 240.0

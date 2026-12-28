@@ -25,6 +25,8 @@ All three benchmarks ship **zero-dependency Rust engines** compiled into two str
 - Agent-visible CLI (`spire5` / `spire-team` / `ring-deduct`): `inspect` or `rules`, bounded `practice`, and `match` or `interactive` stdio play.
 - Verifier-only binary (`/usr/local/libexec/spire5-eval` / `spire-team-eval` / `ring-deduct-eval`): hidden evaluation suites/ladders, perturbation audits, and Harbor `/logs/verifier/reward.txt` + `reward.json` emission.
 
+The model works as the unprivileged user `agent` and practises only on seeds `0..=99999`. It cannot read the verifier binary, and `tests/`, which holds the hidden seed, is uploaded after it has finished.
+
 ---
 
 ## Headline 3-Lab High-Effort Results (`benchmarks/spire_team_wsp/`)

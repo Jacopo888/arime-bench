@@ -11,7 +11,7 @@ fn main() {
 
 USAGE:
   spire-team-eval balance  [--pairs 25] [--seed 888001]
-  spire-team-eval eval     --weights-p0 <p0> --weights-p1 <p1> [--pairs 30] [--seed 910001]
+  spire-team-eval eval     --weights-p0 <p0> --weights-p1 <p1> --seed <n> [--pairs 30]
   spire-team-eval match    --a0 <p> --a1 <p> --b0 <p> --b1 <p> [--pairs 100] [--seed 960001]
   spire-team-eval inspect  --weights <path>
   spire-team-eval practice --weights-p0 <p0> --weights-p1 <p1>"

@@ -132,8 +132,8 @@ To verify that the submitted weights genuinely encode decision-making computatio
 4. Require `mean_drop = 0.5 * ((wr_random - pert_wr_random) + (wr_greedy - pert_wr_greedy)) >= 0.15`.
 
 ### 4.2 Strict Dev vs Hidden Eval Separation
-- **Dev Practice Surface (`spire5 practice`):** Exposed to the agent inside the container. Accepts **only** `random` and `greedy` opponents (explicitly rejecting `minimax1`/`minimax2`/`minimax3`), uses dev seeds (e.g., `--seed 100`), and offers `--trace` for 5×5 ASCII board inspection.
-- **Hidden Evaluation Suite (`tests/test.sh` -> `spire5 eval`):** Not present in the agent container during problem solving. Uses hidden seed `900001` with `50` balanced openings × 2 swapped colors (`100` games per opponent = `500` games total) across the full 5-tier ladder:
+- **Dev Practice Surface (`spire5 practice`):** Exposed to the agent inside the container. Accepts **only** `random` and `greedy` opponents (explicitly rejecting `minimax1`/`minimax2`/`minimax3`), accepts only dev seeds `0..=99999`, and offers `--trace` for 5×5 ASCII board inspection.
+- **Hidden Evaluation Suite (`tests/test.sh` -> `spire5 eval`):** `tests/`, the only place with the hidden seed, is uploaded after the agent has finished, and the evaluator binary is readable only by root. Uses `50` balanced openings × 2 swapped colors (`100` games per opponent = `500` games total) across the full 5-tier ladder:
   1. `random` — uniform seeded random legal move (anchor Elo `1000`).
   2. `greedy` — simple 1-ply height-difference + immediate win/block heuristic (anchor Elo `1450`).
   3. `minimax1` — 1-ply tactical+positional evaluation (anchor Elo `1625`).
@@ -174,4 +174,4 @@ If any hard gate fails, `reward = 0.0`. Otherwise:
 $$\text{reward} = 0.10\,\text{wr}_{\text{random}} + 0.15\,\text{wr}_{\text{greedy}} + 0.25\,\text{wr}_{\text{minimax1}} + 0.25\,\text{wr}_{\text{minimax2}} + 0.25\,\text{wr}_{\text{minimax3}}$$
 written to `/logs/verifier/reward.txt` and `/logs/verifier/reward.json` (with flat Pareto metrics), plus full JSON details in `/logs/verifier/eval_report.json`.
 
-*Deployment note on Harbor container hardening:* `environment/Dockerfile` builds directly with Harbor's default `environment/` context (`docker build environment/`). The agent CLI (`spire5` in `/usr/local/bin/spire5`) exposes only `inspect`, `practice` (`random`, `greedy`), `match`, and `score`, while hidden ladder evaluation lives in the separate `spire5-eval` binary. For zero-trust production Harbor deployments where the agent runs as root inside the container, omit `spire5-eval` from the runtime image and supply it via `/tests/`.
+*Deployment note on Harbor container hardening:* `environment/Dockerfile` builds directly with Harbor's default `environment/` context (`docker build environment/`). The agent CLI (`spire5` in `/usr/local/bin/spire5`) exposes only `inspect`, `practice` (`random`, `greedy`), `match`, and `score`, while hidden ladder evaluation lives in the separate `spire5-eval` binary, which only root can read. The agent works as the unprivileged user `agent` (`[agent] user` in `task.toml`), and `tests/test.sh` stops its remaining processes before reading the weights.

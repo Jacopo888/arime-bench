@@ -81,6 +81,9 @@ pub fn cmd_inspect(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Practice openings use seeds below this bound; the hidden suite lies outside it.
+const PRACTICE_SEED_LIMIT: u64 = 100_000;
+
 pub fn cmd_practice(args: &[String]) -> Result<(), String> {
     let mut cfg = BoardConfig::default();
     let mut p0_path: Option<String> = None;
@@ -119,6 +122,12 @@ pub fn cmd_practice(args: &[String]) -> Result<(), String> {
         i += 1;
     }
     cfg.validate()?;
+    if seed >= PRACTICE_SEED_LIMIT {
+        return Err(format!(
+            "practice seeds must stay within 0..={}",
+            PRACTICE_SEED_LIMIT - 1
+        ));
+    }
     let n0 = ValueNet::from_file(&p0_path.ok_or("missing --weights-p0")?, &cfg)?;
     let n1 = ValueNet::from_file(&p1_path.ok_or("missing --weights-p1")?, &cfg)?;
     let s0 = n0.inspect(&cfg)?;
@@ -345,7 +354,7 @@ pub fn cmd_eval(args: &[String]) -> Result<(), String> {
     let mut p0_path: Option<String> = None;
     let mut p1_path: Option<String> = None;
     let mut pairs: usize = 30;
-    let mut seed: u64 = 910_001;
+    let mut seed: Option<u64> = None;
 
     let mut i = 0;
     while i < args.len() {
@@ -362,13 +371,14 @@ pub fn cmd_eval(args: &[String]) -> Result<(), String> {
             }
             "--seed" => {
                 let v = parse_flag_value(args, &mut i, "--seed")?;
-                seed = v.parse().map_err(|_| format!("invalid --seed '{v}'"))?;
+                seed = Some(v.parse().map_err(|_| format!("invalid --seed '{v}'"))?);
             }
             other => return Err(format!("unexpected flag '{other}'")),
         }
         i += 1;
     }
     cfg.validate()?;
+    let seed = seed.ok_or("missing required --seed")?;
     let path0 = p0_path.ok_or("missing --weights-p0")?;
     let path1 = p1_path.ok_or("missing --weights-p1")?;
     let n0 = ValueNet::from_file(&path0, &cfg)?;
@@ -876,4 +886,26 @@ pub fn cmd_repl(args: &[String]) -> Result<(), String> {
         out.flush().map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(list: &[&str]) -> Vec<String> {
+        list.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn practice_refuses_seeds_outside_its_range() {
+        let err = |seed: &str| cmd_practice(&args(&["--seed", seed])).unwrap_err();
+        assert!(err("99999").contains("missing"));
+        assert!(err("100000").contains("practice seeds"));
+        assert!(err("18446744073709551615").contains("practice seeds"));
+    }
+
+    #[test]
+    fn eval_requires_an_explicit_seed() {
+        assert_eq!(cmd_eval(&args(&[])).unwrap_err(), "missing required --seed");
+    }
 }

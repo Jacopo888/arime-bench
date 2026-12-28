@@ -9,6 +9,7 @@ tags = ["wsp", "abstract-strategy", "value-net", "zero-gradient", "pareto"]
 
 [agent]
 timeout_sec = 900.0
+user = "agent"
 
 [verifier]
 timeout_sec = 180.0

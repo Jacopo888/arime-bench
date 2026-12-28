@@ -10,6 +10,18 @@ fi
 EVAL_PAIRS="${EVAL_PAIRS:-15}"
 EVAL_SEED="${EVAL_SEED:-910001}"
 
+mkdir -p "${VERIFIER_OUT}"
+
+# In the container the verifier is root and the model worked as `agent`: stop whatever it left
+# running, then keep this directory and the reward files out of its reach.
+if [[ "$(id -u)" == 0 ]] && id agent >/dev/null 2>&1; then
+    setpriv --reuid=agent --regid=agent --init-groups sh -c 'kill -s KILL -- -1' || true
+    TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    chown -R root:root "${TESTS_DIR}"
+    chmod 700 "${TESTS_DIR}"
+fi
+rm -rf "${VERIFIER_OUT}"/{reward.txt,reward.json,eval_report.json}
+
 # Support both 1-Agent Solo (weights_solo.json) and 2-Agent Team (weights_p0.json + weights_p1.json)
 WEIGHTS_P0="${WEIGHTS_P0:-}"
 WEIGHTS_P1="${WEIGHTS_P1:-}"
@@ -23,12 +35,10 @@ if [[ -z "${WEIGHTS_P0}" ]]; then
     fi
 fi
 
-mkdir -p "${VERIFIER_OUT}"
-
 write_fail() {
     local reason="$1"
     echo "0.0" > "${VERIFIER_OUT}/reward.txt"
-    python3 -c '
+    python3 -I -c '
 import json, sys
 out_dir, reason = sys.argv[1], sys.argv[2]
 with open(f"{out_dir}/reward.json", "w", encoding="utf-8") as f:
@@ -50,7 +60,7 @@ fi
 
 printf '%s\n' "${EVAL_JSON}" > "${VERIFIER_OUT}/eval_report.json"
 
-python3 -c '
+python3 -I -c '
 import json, math, sys
 
 out_dir = sys.argv[1]

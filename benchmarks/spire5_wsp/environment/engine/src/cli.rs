@@ -56,6 +56,9 @@ pub fn cmd_inspect(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Practice openings use seeds below this bound; the hidden suite lies outside it.
+const PRACTICE_SEED_LIMIT: u64 = 100_000;
+
 pub fn cmd_practice(args: &[String]) -> Result<(), String> {
     let mut weights_path: Option<String> = None;
     let mut opponents_str = "random,greedy".to_string();
@@ -84,6 +87,12 @@ pub fn cmd_practice(args: &[String]) -> Result<(), String> {
 
     if games == 0 {
         return Err("--games must be >= 1".to_string());
+    }
+    if seed >= PRACTICE_SEED_LIMIT {
+        return Err(format!(
+            "practice seeds must stay within 0..={}",
+            PRACTICE_SEED_LIMIT - 1
+        ));
     }
     let path = weights_path.ok_or_else(|| "missing required --weights <path>".to_string())?;
     let net = ValueNet::from_file(&path)?;
@@ -247,7 +256,7 @@ pub fn cmd_eval(args: &[String]) -> Result<(), String> {
     let mut weights_path: Option<String> = None;
     let mut suite = "eval".to_string();
     let mut pairs: usize = 50;
-    let mut seed: u64 = 900_001;
+    let mut seed: Option<u64> = None;
 
     let mut i = 0;
     while i < args.len() {
@@ -260,7 +269,7 @@ pub fn cmd_eval(args: &[String]) -> Result<(), String> {
             }
             "--seed" => {
                 let v = parse_flag_value(args, &mut i, "--seed")?;
-                seed = v.parse().map_err(|_| format!("invalid --seed '{v}'"))?;
+                seed = Some(v.parse().map_err(|_| format!("invalid --seed '{v}'"))?);
             }
             other => return Err(format!("unexpected flag '{other}'")),
         }
@@ -273,6 +282,7 @@ pub fn cmd_eval(args: &[String]) -> Result<(), String> {
     if pairs == 0 {
         return Err("--pairs must be >= 1".to_string());
     }
+    let seed = seed.ok_or("missing required --seed")?;
     let path = weights_path.ok_or_else(|| "missing required --weights <path>".to_string())?;
     let net = ValueNet::from_file(&path)?;
     let stats = net.inspect()?;
@@ -605,4 +615,26 @@ pub fn cmd_calibrate(args: &[String]) -> Result<(), String> {
         );
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(list: &[&str]) -> Vec<String> {
+        list.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn practice_refuses_seeds_outside_its_range() {
+        let err = |seed: &str| cmd_practice(&args(&["--seed", seed])).unwrap_err();
+        assert!(err("99999").contains("missing"));
+        assert!(err("100000").contains("practice seeds"));
+        assert!(err("18446744073709551615").contains("practice seeds"));
+    }
+
+    #[test]
+    fn eval_requires_an_explicit_seed() {
+        assert_eq!(cmd_eval(&args(&[])).unwrap_err(), "missing required --seed");
+    }
 }

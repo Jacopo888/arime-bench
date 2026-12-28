@@ -12,7 +12,11 @@ FROM python:3.11-slim-bookworm
 
 COPY --from=builder /build/engine/target/release/spire-team /usr/local/bin/spire-team
 COPY --from=builder /build/engine/target/release/spire-team-eval /usr/local/libexec/spire-team-eval
-RUN chmod +x /usr/local/bin/spire-team /usr/local/libexec/spire-team-eval && mkdir -p /workspace
+# The model works as the unprivileged user `agent` (see task.toml); only root can read the verifier.
+RUN chmod 755 /usr/local/bin/spire-team \
+    && chmod 700 /usr/local/libexec/spire-team-eval \
+    && useradd --create-home agent \
+    && install -d -o agent -g agent /workspace
 
 WORKDIR /workspace
 CMD ["bash"]

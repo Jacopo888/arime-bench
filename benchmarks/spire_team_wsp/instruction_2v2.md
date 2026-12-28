@@ -82,4 +82,5 @@ spire-team practice --weights-p0 ./weights_p0.json --weights-p1 ./weights_p0.jso
 spire-team practice --weights-p0 ./weights_p0.json --weights-p1 ./weights_p0.json --opponents greedy --games 2 --seed 100 --trace
 spire-team match    --a0 ./cand_a.json --a1 ./cand_a.json --b0 ./cand_b.json --b1 ./cand_b.json --pairs 20 --seed 500
 ```
+Practice accepts seeds `0..=99999`; the hidden openings lie outside that range.
 *(In your sandbox you may test your network paired with itself or with a quick proxy partner, while staying strictly faithful to the role agreement you negotiated with your real teammate!)*

@@ -10,7 +10,7 @@ fn main() {
             "spire5-eval — Clean-room Spire 5x5 Weight-Space Programming Verifier CLI
 
 USAGE:
-  spire5-eval eval      --weights <path> [--suite eval] [--pairs 50] [--seed 900001]
+  spire5-eval eval      --weights <path> --seed <n> [--suite eval] [--pairs 50]
   spire5-eval match     --weights-a <pathA> --weights-b <pathB> [--pairs 100] [--seed 950001]
   spire5-eval calibrate [--pairs 30] [--seed 777001]
   spire5-eval inspect   --weights <path>

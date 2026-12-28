@@ -146,6 +146,7 @@ spire5 practice --weights /workspace/weights.json --opponents greedy --games 2 -
 # 3. Compare two of your own weight candidates head-to-head
 spire5 match --weights-a /workspace/cand_a.json --weights-b /workspace/cand_b.json --pairs 25 --seed 500
 ```
+Practice accepts seeds `0..=99999`; the hidden openings lie outside that range.
 
 ## Hidden Evaluation Overview
 

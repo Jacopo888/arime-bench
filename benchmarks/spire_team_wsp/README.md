@@ -29,7 +29,9 @@ Why **`7×7, win_height=5, units=2, terrain=ridges`** is the default:
 ## Dual-Binary Security Split
 
 - `spire-team` (**agent-facing**): exposes ONLY `inspect`, `practice` (`random,greedy`), and `match`.
-- `spire-team-eval` (**verifier-only**): adds `eval` (hidden ladder `random,greedy,tactical1,tactical2` + Gaussian weight-perturbation audit), `balance`, and `repl` (exact line-JSON referee for Direct 2v2 LLM play).
+- `spire-team-eval` (**verifier-only**): adds `eval` (hidden ladder `random,greedy,tactical1,tactical2` + Gaussian weight-perturbation audit), `balance`, and `repl` (exact line-JSON referee for Direct 2v2 LLM play). Only root can read it.
+
+The model works as the unprivileged user `agent`, practises only on seeds `0..=99999`, and never sees `tests/`, which holds the hidden seed and is uploaded after it has finished. `tests/test.sh` stops its remaining processes before reading the weights.
 
 ## Architecture (`spire_team_v1`)
 

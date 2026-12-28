@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | **1v1 Spire WSP** | [`benchmarks/spire5_wsp/`](benchmarks/spire5_wsp/) | Single-agent zero-gradient neural compilation (`<=50k` params) | 500 swapped games (`random` → `minimax3`) + perturbation audit | `solution/solve.sh` (`1733 Elo`, `400 B`) |
 | **2v2 Parametric Spire WSP** | [`benchmarks/spire_team_wsp/`](benchmarks/spire_team_wsp/) | Paired 1-Agent Solo vs. 2-Agent Coordinated neural compilation (`<=50k` params/seat) | 120 swapped games (`random` → `tactical2`) + 200-game H2H + perturbation audit | `solution/solve.sh` (`1208` / `1298 Elo`) |
-| **10-Sector Ring Deduction** | [`benchmarks/ring_deduction/`](benchmarks/ring_deduction/) | Interactive / programmatic partial-information cyclic CSP deduction (`1,180` valid rings, original 5-class rules) | 50 hidden puzzles (`seed=920001`), budget `18` time units (`0/50` random & probe+guess baselines) | `solution/solve.sh` (`50/50`, `reward=0.811`, `11.56` avg time; `100/100` OOS) |
+| **10-Sector Ring Deduction** | [`benchmarks/ring_deduction/`](benchmarks/ring_deduction/) | Interactive / programmatic partial-information cyclic CSP deduction (`1,180` valid rings, 5 classes) | 50 hidden puzzles (`seed=920001`), budget `18` time units (`0/50` random & probe+guess baselines) | `solution/solve.sh` (`50/50`, `reward=0.811`, `11.56` avg time; `100/100` OOS) |
 
 All three benchmarks ship **zero-dependency Rust engines** compiled into two strictly separated binaries:
 - Agent-visible CLI (`spire5` / `spire-team` / `ring-deduct`): `inspect` or `rules`, bounded `practice`, and `match` or `interactive` stdio play.

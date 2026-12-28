@@ -1,4 +1,4 @@
-//! Original 10-sector cyclic Ring Deduction finite model, puzzle generator, and game state.
+//! 10-sector cyclic Ring Deduction finite model, puzzle generator, and game state.
 //!
 //! 10 cyclic sectors (1..=10, sector 10 adjacent to sector 1):
 //! - Relay (3): all 3 lie within some contiguous 4-sector band.

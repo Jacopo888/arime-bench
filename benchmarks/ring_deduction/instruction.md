@@ -8,7 +8,7 @@ Your agent must locate a hidden **`phantom`** sector and identify its exact cycl
 
 ---
 
-## Original 10-Sector Ring Rules
+## 10-Sector Ring Rules
 
 A cyclic ring contains **10 sectors** numbered `1..=10` (sector `10` is adjacent to sector `1`; left of `1` is `10`, right of `10` is `1`). Each sector holds exactly one object from 5 classes (`1,180` valid ring configurations in total):
 

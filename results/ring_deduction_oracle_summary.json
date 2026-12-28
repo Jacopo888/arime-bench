@@ -1,0 +1,71 @@
+{
+  "benchmark": "ring_deduction",
+  "version": "1.0",
+  "rules": {
+    "sectors": 10,
+    "classes": {
+      "relay": 3,
+      "node": 2,
+      "fault": 2,
+      "phantom": 1,
+      "empty": 2
+    },
+    "universe_size": 1180,
+    "unique_apparent_boards": 920,
+    "max_time": 18,
+    "max_probes": 2,
+    "research_topics": 4,
+    "audit_actions": 1,
+    "unique_phantom_with_audit_guarantee": true
+  },
+  "hidden_eval_suite": {
+    "seed": 920001,
+    "games": 50,
+    "agents": {
+      "analytical_csp_ig_oracle": {
+        "solved": 50,
+        "solve_rate": 1.0,
+        "mean_score": 0.811,
+        "reward": 0.811,
+        "passed": true,
+        "avg_time_used": 11.56,
+        "avg_probes_used": 0.0,
+        "total_illegal": 0
+      },
+      "naive_random_locate_baseline": {
+        "solved": 0,
+        "solve_rate": 0.0,
+        "mean_score": 0.0,
+        "reward": 0.0,
+        "passed": false,
+        "avg_time_used": 0.0,
+        "avg_probes_used": 0.0,
+        "total_illegal": 0
+      },
+      "probe_audit_random_guess_baseline": {
+        "solved": 0,
+        "solve_rate": 0.0,
+        "mean_score": 0.0,
+        "reward": 0.0,
+        "passed": false,
+        "avg_time_used": 10.0,
+        "avg_probes_used": 2.0,
+        "total_illegal": 0
+      }
+    }
+  },
+  "out_of_sample_verification": {
+    "seed": 777777,
+    "games": 100,
+    "analytical_csp_ig_oracle": {
+      "solved": 100,
+      "solve_rate": 1.0,
+      "mean_score": 0.79525,
+      "reward": 0.79525,
+      "passed": true,
+      "avg_time_used": 12.19,
+      "avg_probes_used": 0.0,
+      "total_illegal": 0
+    }
+  }
+}

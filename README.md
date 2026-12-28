@@ -9,20 +9,21 @@
 2. **Multi-Agent Partial-Information Cooperation & Adversarial Dynamics** — split-information cooperative play under strict message caps plus 2v2 cooperative-adversarial play.
 3. **Zero-Gradient Weight-Space Programming (WSP) & Multi-Agent WSP** — frontier models analytically compile the static `f32` weights of frozen 1-ply neural networks directly from the rules (zero gradient descent, zero RL rollouts, zero tree search in inference), scored on calibrated Elo vs. parameter count and LZMA compressed size with static purity and Gaussian perturbation audits.
 
-> **Split Hygiene Notice:** This repository contains **only the open public preview split** (our two standalone clean-room Harbor WSP tasks, reference analytical oracles, deterministic verifiers, and aggregated public preview results). All private holdout splits—unseen seeds, parameter families, and unpublished themes planned for Kaggle Benchmarks—remain strictly sealed and are not included in this repository.
+> **Split Hygiene Notice:** This repository contains **only the open public preview split** (our three standalone clean-room Harbor 1.0 tasks—1v1 WSP, 2v2 Multi-Agent WSP, and 10-sector Ring Deduction—reference analytical oracles, deterministic verifiers, and aggregated public preview results). All private holdout splits—unseen seeds, parameter families, and unpublished themes planned for Kaggle Benchmarks—remain strictly sealed and are not included in this repository.
 
 ---
 
 ## Included Harbor 1.0 Benchmarks
 
-| Benchmark | Path | Task Type | Verifier Ladder | Reference Oracle |
+| Benchmark | Path | Task Type | Verifier Suite | Reference Oracle |
 |---|---|---|---|---|
 | **1v1 Spire WSP** | [`benchmarks/spire5_wsp/`](benchmarks/spire5_wsp/) | Single-agent zero-gradient neural compilation (`<=50k` params) | 500 swapped games (`random` → `minimax3`) + perturbation audit | `solution/solve.sh` (`1733 Elo`, `400 B`) |
 | **2v2 Parametric Spire WSP** | [`benchmarks/spire_team_wsp/`](benchmarks/spire_team_wsp/) | Paired 1-Agent Solo vs. 2-Agent Coordinated neural compilation (`<=50k` params/seat) | 120 swapped games (`random` → `tactical2`) + 200-game H2H + perturbation audit | `solution/solve.sh` (`1208` / `1298 Elo`) |
+| **10-Sector Ring Deduction** | [`benchmarks/ring_deduction/`](benchmarks/ring_deduction/) | Interactive / programmatic partial-information cyclic CSP deduction (`1,180` valid rings, original 5-class rules) | 50 hidden puzzles (`seed=920001`), budget `18` time units (`0/50` random & probe+guess baselines) | `solution/solve.sh` (`50/50`, `reward=0.811`, `11.56` avg time; `100/100` OOS) |
 
-Both benchmarks ship **zero-dependency Rust engines** compiled into two strictly separated binaries:
-- Agent-visible CLI (`spire5` / `spire-team`): `inspect`, `practice` (`random`/`greedy` only), and `match`.
-- Verifier-only binary (`/usr/local/libexec/spire5-eval` / `spire-team-eval`): hidden tactical/minimax ladders, perturbation audits, and Harbor `/logs/verifier/reward.txt` + `reward.json` emission.
+All three benchmarks ship **zero-dependency Rust engines** compiled into two strictly separated binaries:
+- Agent-visible CLI (`spire5` / `spire-team` / `ring-deduct`): `inspect` or `rules`, bounded `practice`, and `match` or `interactive` stdio play.
+- Verifier-only binary (`/usr/local/libexec/spire5-eval` / `spire-team-eval` / `ring-deduct-eval`): hidden evaluation suites/ladders, perturbation audits, and Harbor `/logs/verifier/reward.txt` + `reward.json` emission.
 
 ---
 
@@ -47,25 +48,35 @@ When two separate agents negotiate a text contract before compiling weights inde
 
 ## Quickstart (Build & Verify Locally)
 
-### 1. Build & Test Both Zero-Dependency Rust Engines
+### 1. Build & Test All Three Zero-Dependency Rust Engines
 ```bash
 cargo test --manifest-path benchmarks/spire5_wsp/environment/engine/Cargo.toml
 cargo test --manifest-path benchmarks/spire_team_wsp/environment/engine/Cargo.toml
+cargo test --manifest-path benchmarks/ring_deduction/environment/engine/Cargo.toml
 ```
 
-### 2. Run Reference Oracle + Harbor Verifier Locally (2v2 Spire WSP)
+### 2. Run Reference Oracles + Harbor Verifiers Locally
 ```bash
+# 2v2 Spire WSP
 cargo build --release --bins --manifest-path benchmarks/spire_team_wsp/environment/engine/Cargo.toml
-
-# Generate analytical Solo oracle & evaluate on hidden ladder
 OUT_DIR=/tmp/wsp_demo bash benchmarks/spire_team_wsp/solution/solve.sh
-WORKSPACE=/tmp/wsp_demo VERIFIER_OUT=/tmp/wsp_logs   SPIRE_TEAM_EVAL_BIN=benchmarks/spire_team_wsp/environment/engine/target/release/spire-team-eval   EVAL_PAIRS=5 bash benchmarks/spire_team_wsp/tests/test.sh
+WORKSPACE=/tmp/wsp_demo VERIFIER_OUT=/tmp/wsp_logs \
+  SPIRE_TEAM_EVAL_BIN=benchmarks/spire_team_wsp/environment/engine/target/release/spire-team-eval \
+  EVAL_PAIRS=5 bash benchmarks/spire_team_wsp/tests/test.sh
+
+# 10-Sector Ring Deduction (50 hidden puzzles, seed=920001)
+cargo build --release --bins --manifest-path benchmarks/ring_deduction/environment/engine/Cargo.toml
+AGENT_PATH=/tmp/ring_agent.py bash benchmarks/ring_deduction/solution/solve.sh
+AGENT_PATH=/tmp/ring_agent.py VERIFIER_OUT=/tmp/ring_logs \
+  RING_DEDUCT_EVAL_BIN=benchmarks/ring_deduction/environment/engine/target/release/ring-deduct-eval \
+  bash benchmarks/ring_deduction/tests/test.sh
 ```
 
 ### 3. Build Harbor Docker Containers
 ```bash
 docker build benchmarks/spire5_wsp/environment/ -t arime-spire5-wsp
 docker build benchmarks/spire_team_wsp/environment/ -t arime-spire-team-wsp
+docker build benchmarks/ring_deduction/environment/ -t arime-ring-deduction
 ```
 
 ---

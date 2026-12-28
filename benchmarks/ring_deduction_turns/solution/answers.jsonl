@@ -1,0 +1,10 @@
+{"type":"locate","sector":9,"left":"fault","right":"empty"}
+{"type":"locate","sector":5,"left":"empty","right":"node"}
+{"type":"locate","sector":2,"left":"fault","right":"empty"}
+{"type":"locate","sector":5,"left":"fault","right":"fault"}
+{"type":"locate","sector":7,"left":"empty","right":"fault"}
+{"type":"locate","sector":3,"left":"fault","right":"empty"}
+{"type":"locate","sector":4,"left":"fault","right":"node"}
+{"type":"locate","sector":8,"left":"fault","right":"node"}
+{"type":"locate","sector":3,"left":"node","right":"empty"}
+{"type":"locate","sector":2,"left":"node","right":"fault"}

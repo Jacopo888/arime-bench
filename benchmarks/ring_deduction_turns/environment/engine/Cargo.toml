@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "ring_play"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "ring_play"
+path = "src/lib.rs"
+
+[[bin]]
+name = "play"
+path = "src/bin/play.rs"
+
+[[bin]]
+name = "play-report"
+path = "src/bin/play_report.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

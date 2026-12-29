@@ -49,9 +49,13 @@ TRANSIENT = (
 
 
 def route(model: str) -> dict[str, Any]:
-    base = os.environ.get("MODEL_PROXY_BASE_URL")
+    base = (os.environ.get("MODEL_PROXY_URL") or os.environ.get("MODEL_PROXY_BASE_URL") or "").rstrip("/")
     if not base:
         return {"model": model}
+    for suffix in ("/openapi/v1", "/anthropic/v1", "/openapi", "/anthropic", "/genai"):
+        if base.endswith(suffix):
+            base = base[: -len(suffix)]
+            break
     provider, _, name = model.partition("/")
     prefix, path = PROXY.get(provider, (f"openai/{provider}/", "openapi"))
     key = os.environ["MODEL_PROXY_API_KEY"]

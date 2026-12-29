@@ -1,6 +1,6 @@
 # Spire 5×5 — Weight-Space Programming (WSP)
 
-Your goal is to analytically construct the numerical weights of a **frozen 1-ply neural Value-Net** that plays **Spire 5×5** strongly while remaining compact on the **strength vs. size (`params` and `lzma_bytes`) Pareto frontier**.
+Your goal is to analytically construct the numerical weights of a **frozen 1-ply neural Value-Net** that plays **Spire 5×5** as strongly as possible within the size limits below.
 
 Write your final weights to:
 
@@ -150,4 +150,16 @@ Practice accepts seeds `0..=99999`; the hidden openings lie outside that range.
 
 ## Hidden Evaluation Overview
 
-After you finish, the hidden verifier evaluates `/workspace/weights.json` on held-out balanced openings with swapped colors across a 5-tier ladder (`random`, `greedy`, and search-based tactical opponents of increasing depth), checks inference latency, and runs a **weight perturbation audit** (verifying that injecting Gaussian noise `σ = 0.5 * std(w)` causes a substantial win-rate drop). Aim to maximize strength across tactical opponents while keeping `params` and `lzma_bytes` compact!
+After you finish, the hidden verifier evaluates `/workspace/weights.json` on held-out balanced openings with swapped colors across a 5-tier ladder (`random`, `greedy`, and search-based tactical opponents of increasing depth), checks inference latency, and runs a **weight perturbation audit**.
+
+You have **900 seconds**. When they run out, the file saved at that moment is scored, so save a working version early.
+
+`reward = 0.10 * wr_random + 0.15 * wr_greedy + 0.25 * wr_minimax1 + 0.25 * wr_minimax2 + 0.25 * wr_minimax3` (100 games per opponent).
+
+**The reward is 0** unless all of these hold:
+- the file is valid and within the caps above;
+- `wr_random >= 0.85` and `wr_greedy >= 0.65` (the tiny worked example above does not reach this);
+- after adding Gaussian noise with `σ = 0.5 * std(w)`, the mean win rate against `random` and `greedy` falls by at least `0.15`;
+- average inference latency is at most `50.0 ms/move`.
+
+`params` and `lzma_bytes` are reported next to the reward but do not change it.

@@ -1,5 +1,8 @@
 schema_version = "1.4"
 
+[task]
+name = "arime-labs/spire-team-wsp"
+
 [metadata]
 author_name = "Arime Labs"
 author_email = "jacopodabundo@gmail.com"
@@ -10,7 +13,10 @@ tags = ["wsp", "multi-agent", "2v2", "abstract-strategy", "value-net", "zero-gra
 [agent]
 timeout_sec = 720.0
 user = "agent"
-network_mode = "no-network"  # Harbor still lets the agent reach its own model API
+# An agent that runs inside the container can reach these model APIs and nothing else.
+# For another endpoint or a proxy, add `--allow-agent-host <host>` to `harbor run`.
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com", "api.openai.com", "generativelanguage.googleapis.com"]
 
 [verifier]
 timeout_sec = 900.0

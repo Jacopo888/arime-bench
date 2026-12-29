@@ -1,5 +1,8 @@
 schema_version = "1.4"
 
+[task]
+name = "arime-labs/ring-deduction-turns"
+
 [metadata]
 author_name = "Arime Labs"
 author_email = "jacopodabundo@gmail.com"
@@ -8,9 +11,12 @@ category = "deduction-planning"
 tags = ["deduction", "turn-based", "information-gain", "partial-observability", "parametric-ring"]
 
 [agent]
-timeout_sec = 10800.0
+timeout_sec = 21600.0  # the longest legal game is 120 moves
 user = "agent"
-network_mode = "no-network"  # Harbor still lets the agent reach its own model API
+# An agent that runs inside the container can reach these model APIs and nothing else.
+# For another endpoint or a proxy, add `--allow-agent-host <host>` to `harbor run`.
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com", "api.openai.com", "generativelanguage.googleapis.com"]
 
 [verifier]
 timeout_sec = 300.0

@@ -1,5 +1,6 @@
 {
   "benchmark": "spire_team_wsp (2v2 7x7 h=5 ridges)",
+  "note": "The networks of the four models were written from an instruction which wrongly said that the engine plays immediate wins by itself (corrected on 29 December 2026). The reference entries were measured again after the correction; before it, the reference scored 0.1517 (solo) and 0.19 (pair). One run per model and condition.",
   "eval_seed": 910001,
   "games_per_entry": 120,
   "elo_anchors": {
@@ -10,38 +11,38 @@
   },
   "solo_high": {
     "oracle_solo": {
-      "strength_score": 0.1517,
-      "unified_elo": 1208.1,
-      "unified_ci95": 94.8,
-      "unique_params": 13503,
-      "unique_lzma_bytes": 656,
-      "team_params": 27006,
-      "team_lzma_bytes": 1312,
+      "strength_score": 0.6133,
+      "unified_elo": 1745.4,
+      "unified_ci95": 82.9,
+      "unique_params": 14263,
+      "unique_lzma_bytes": 684,
+      "team_params": 28526,
+      "team_lzma_bytes": 1368,
       "perturbation_passed": true,
       "opponents": {
         "random": {
           "games": 30,
-          "wins": 23,
-          "win_rate": 0.7667,
-          "avg_ply": 151.5
+          "wins": 30,
+          "win_rate": 1.0,
+          "avg_ply": 30.4
         },
         "greedy": {
           "games": 30,
-          "wins": 6,
-          "win_rate": 0.2,
-          "avg_ply": 81.3
+          "wins": 21,
+          "win_rate": 0.7,
+          "avg_ply": 50.7
         },
         "tactical1": {
           "games": 30,
-          "wins": 2,
-          "win_rate": 0.0667,
-          "avg_ply": 81.9
+          "wins": 21,
+          "win_rate": 0.7,
+          "avg_ply": 56.1
         },
         "tactical2": {
           "games": 30,
-          "wins": 1,
-          "win_rate": 0.0333,
-          "avg_ply": 67.3
+          "wins": 11,
+          "win_rate": 0.3667,
+          "avg_ply": 59.5
         }
       }
     },
@@ -192,38 +193,38 @@
   },
   "team_2agent_and_ensembles_high": {
     "oracle_2v2": {
-      "strength_score": 0.19,
-      "unified_elo": 1298.0,
-      "unified_ci95": 90.0,
-      "unique_params": 27006,
-      "unique_lzma_bytes": 1408,
-      "team_params": 27006,
-      "team_lzma_bytes": 1408,
+      "strength_score": 0.6017,
+      "unified_elo": 1735.1,
+      "unified_ci95": 82.5,
+      "unique_params": 28526,
+      "unique_lzma_bytes": 1460,
+      "team_params": 28526,
+      "team_lzma_bytes": 1460,
       "perturbation_passed": true,
       "opponents": {
         "random": {
           "games": 30,
-          "wins": 27,
-          "win_rate": 0.9,
-          "avg_ply": 155.8
+          "wins": 30,
+          "win_rate": 1.0,
+          "avg_ply": 29.5
         },
         "greedy": {
           "games": 30,
-          "wins": 8,
-          "win_rate": 0.2667,
-          "avg_ply": 74.5
+          "wins": 21,
+          "win_rate": 0.7,
+          "avg_ply": 52.7
         },
         "tactical1": {
           "games": 30,
-          "wins": 4,
-          "win_rate": 0.1333,
-          "avg_ply": 89.6
+          "wins": 21,
+          "win_rate": 0.7,
+          "avg_ply": 52.1
         },
         "tactical2": {
           "games": 30,
-          "wins": 0,
-          "win_rate": 0.0,
-          "avg_ply": 67.4
+          "wins": 10,
+          "win_rate": 0.3333,
+          "avg_ply": 57.7
         }
       }
     },
@@ -787,6 +788,39 @@
         "total_lzma_bytes": 2096
       }
     },
+    "solo_astra_vs_solo_opus55": {
+      "config": {
+        "board_w": 7,
+        "win_height": 5,
+        "units_per_player": 2,
+        "terrain": "ridges"
+      },
+      "games": 200,
+      "wins_team_a": 167,
+      "wins_team_b": 33,
+      "wins_a_as_t0": 88,
+      "wins_a_as_t1": 79,
+      "win_rate_a": 0.835,
+      "climb_win_rate": 0.98,
+      "avg_ply": 48.98,
+      "elo_delta_a_minus_b": 279.59,
+      "elo_delta_ci95": [
+        217.19,
+        346.17
+      ],
+      "team_a": {
+        "a0": "wsp_solo/astra_high/weights_solo.json",
+        "a1": "wsp_solo/astra_high/weights_solo.json",
+        "total_params": 46998,
+        "total_lzma_bytes": 2784
+      },
+      "team_b": {
+        "b0": "wsp_solo/opus55/weights_solo.json",
+        "b1": "wsp_solo/opus55/weights_solo.json",
+        "total_params": 29106,
+        "total_lzma_bytes": 1024
+      }
+    },
     "solo_o56h_vs_solo_neon": {
       "config": {
         "board_w": 7,
@@ -812,6 +846,39 @@
         "a1": "wsp_solo/opus56_high/weights_solo.json",
         "total_params": 65078,
         "total_lzma_bytes": 2096
+      },
+      "team_b": {
+        "b0": "wsp_solo/neon/weights_solo.json",
+        "b1": "wsp_solo/neon/weights_solo.json",
+        "total_params": 36498,
+        "total_lzma_bytes": 1920
+      }
+    },
+    "solo_opus55_vs_solo_neon": {
+      "config": {
+        "board_w": 7,
+        "win_height": 5,
+        "units_per_player": 2,
+        "terrain": "ridges"
+      },
+      "games": 200,
+      "wins_team_a": 76,
+      "wins_team_b": 124,
+      "wins_a_as_t0": 47,
+      "wins_a_as_t1": 29,
+      "win_rate_a": 0.38,
+      "climb_win_rate": 0.945,
+      "avg_ply": 54.36,
+      "elo_delta_a_minus_b": -84.6,
+      "elo_delta_ci95": [
+        -134.48,
+        -35.61
+      ],
+      "team_a": {
+        "a0": "wsp_solo/opus55/weights_solo.json",
+        "a1": "wsp_solo/opus55/weights_solo.json",
+        "total_params": 29106,
+        "total_lzma_bytes": 1024
       },
       "team_b": {
         "b0": "wsp_solo/neon/weights_solo.json",

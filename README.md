@@ -1,108 +1,103 @@
-# Arime Bench — Public Preview & Harbor Benchmarks
+# Arime Bench — public preview
 
-**Live provisional results & methodology:** [https://arime-labs.pages.dev](https://arime-labs.pages.dev)  
+**Provisional results:** [arime-labs.pages.dev](https://arime-labs.pages.dev)
 **Contact:** `jacopodabundo@gmail.com`
 
-**Arime Bench** is an independent, deterministic, anti-contamination evaluation suite built in pure Rust and packaged in the [Harbor](https://harborframework.com/) container format. It measures frontier agentic capabilities where static evaluations saturate quickly:
+Arime Bench is a set of deterministic games and planning tasks for language models, written in Rust and packaged in the [Harbor](https://harborframework.com/) container format. The full project has three parts:
 
-1. **Parametric Long-Horizon Strategy & Interactive Rule Discovery** — deterministic Rust referees (no legal-move list provided) varying theme, economy, and hidden mechanics independently.
-2. **Multi-Agent Partial-Information Cooperation & Adversarial Dynamics** — split-information cooperative play under strict message caps plus 2v2 cooperative-adversarial play.
-3. **Zero-Gradient Weight-Space Programming (WSP) & Multi-Agent WSP** — frontier models analytically compile the static `f32` weights of frozen 1-ply neural networks directly from the rules (zero gradient descent, zero RL rollouts, zero tree search in inference), scored on calibrated Elo vs. parameter count and LZMA compressed size with static purity and Gaussian perturbation audits.
+1. **Long games and hidden rules.** The model plays against a referee that never lists the legal moves. Theme, numbers and rules can be changed one at a time; in the published results so far only the theme has changed.
+2. **Several agents.** Agents that see different information cooperate with short messages, or play against each other.
+3. **Weight-Space Programming (WSP).** The model writes the weights of a small neural network from the rules of a game, without training it. The network then plays alone.
 
-> **Split Hygiene Notice:** This repository contains **only the open public preview split** (our three standalone clean-room Harbor tasks—1v1 WSP, 2v2 Multi-Agent WSP, and 10-sector Ring Deduction played move by move with `OneMoveAgent`—reference oracles, deterministic verifiers, and aggregated public preview results). All private holdout splits—unseen seeds, parameter families, and unpublished themes planned for Kaggle Benchmarks—remain strictly sealed and are not included in this repository.
+This repository holds the **public preview**: three Harbor tasks with their verifiers, reference solutions and results. One task is a deduction game played move by move; two are WSP tasks. The results of the first two parts were obtained with our own harness and are on the website; those tasks are not packaged here yet. The private tasks have not been created yet and will not be published.
 
----
+## The three tasks
 
-## Included Harbor Benchmarks (`schema_version = "1.4"`)
+| Task | What the model does | How it is scored | Reference solution |
+|---|---|---|---|
+| [`ring_deduction_turns`](benchmarks/ring_deduction_turns/) | Solves 10 hidden deduction puzzles, one JSON move at a time | Mean score of the 10 puzzles, replayed from the game's own log | `1.000` (replays the known answers); a solver that sees only what a player sees gets `0.785` |
+| [`spire5_wsp`](benchmarks/spire5_wsp/) | Writes a network for a 1v1 game | Weighted win rate over 500 games against five fixed opponents | `0.459` |
+| [`spire_team_wsp`](benchmarks/spire_team_wsp/) | Writes one network that plays both seats of a 2v2 team | Weighted win rate over 120 games against four fixed opponents | `0.613` |
 
-| Benchmark | Path | Task Type | Verifier Suite | Reference Oracle |
-|---|---|---|---|---|
-| **1v1 Spire WSP** | [`benchmarks/spire5_wsp/`](benchmarks/spire5_wsp/) | Single-agent zero-gradient neural compilation (`<=50k` params) | 500 swapped games (`random` → `minimax3`) + perturbation audit | `solution/solve.sh` (`1733 Elo`, `reward=0.459`, `400 B`) |
-| **2v2 Parametric Spire WSP** | [`benchmarks/spire_team_wsp/`](benchmarks/spire_team_wsp/) | Paired 1-Agent Solo vs. 2-Agent Coordinated neural compilation (`<=50k` params/seat) | 120 swapped games (`random` → `tactical2`) + 200-game H2H + perturbation audit | `solution/solve.sh` (`1208` / `1298 Elo`, `reward=0.152` Solo) |
-| **10-Sector Ring Deduction (Turn-by-Turn)** | [`benchmarks/ring_deduction_turns/`](benchmarks/ring_deduction_turns/) + [`benchmarks/agents/one_move.py`](benchmarks/agents/one_move.py) | Native turn-by-turn LLM play (1 JSON move/reply, no legal-move list, Game Arena retry rules) via `play` setuid binary & tool-free `OneMoveAgent` | 10 hidden puzzles replayed from root-only append-only `moves.log` (`solution/exact_solver.py` = `0.785`, `10/10`) | `solution/solve.sh` (`10/10`, `reward=1.000`; `nop=0.000`) |
+In the WSP tasks the size of the network is limited (50,000 parameters) and reported, and does not change the score. The verifier also adds noise to the weights: if the network plays just as well afterwards, the reward is 0. Every condition that sets a reward to 0 is written in the task's instruction.
 
-All three benchmarks ship **zero-dependency Rust engines** with strict agent/verifier isolation:
-- **WSP tasks (`spire5_wsp`, `spire_team_wsp`):** agent-visible CLI (`spire5` / `spire-team`, practice seeds `0..=99999`) separated from root-only verifier (`/usr/local/libexec/*-eval`), with `tests/` uploaded after the agent finishes.
-- **Turn-by-turn task (`ring_deduction_turns`):** unprivileged user `agent` interacts solely via non-readable setuid `play` binary backed by a root-only seed and append-only `moves.log`; `tests/test.sh` replays `moves.log` via `/usr/local/libexec/play-report`. Includes tool-free Harbor `BaseAgent` [`benchmarks/agents/one_move.py`](benchmarks/agents/one_move.py) (one fresh API call per move, last JSON object parsed).
+All engines are Rust crates without dependencies. In every task the model works as an unprivileged user; the verifier, the hidden seeds and the game log belong to root.
 
-### Live API Verification (Claude Sonnet 5.6 via Harbor)
+### One frontier model, run through the API
 
-Verified end-to-end on 28 December 2026 in Docker containers with Harbor `0.21.0` (Kaggle's executor version) and `0.31.0`:
+Claude Sonnet 5.6, one scored run per task, 28 and 29 December 2026:
 
-| Task | Harbor Agent | Claude Sonnet 5.6 | Reference Oracle | `nop` |
-|---|---|---:|---:|---:|
-| `ring_deduction_turns` (10 puzzles, native play) | `OneMoveAgent` (tool-free) | `0.6825` (`9/10`, `0` illegal, `$1.61`) | `1.000` (exact solver: `0.785`) | `0.000` |
-| `spire5_wsp` (1v1 WSP) | `terminus-2` | `0.452` (`$0.24`) | `0.459` | `0.000` |
-| `spire_team_wsp` (2v2 Solo WSP) | `terminus-2` | `0.255` (`$0.20`) | `0.152` | `0.000` |
+| Task | Harbor agent | Harbor | Score | API cost |
+|---|---|---|---:|---:|
+| `ring_deduction_turns` | `OneMoveAgent` (no tools, one call per move) | 0.31.0 | `0.683`: 9 of 10 solved, no illegal move | $1.61 |
+| `spire5_wsp` | `terminus-2` | 0.21.0 | `0.492` | $0.15 |
+| `spire_team_wsp` | `terminus-2` | 0.21.0 | `0.607` | $0.14 |
 
----
+The deduction score has a standard error of about 0.08, because ten puzzles are few. The two WSP runs use the corrected instructions. With the earlier ones, on Harbor 0.31.0, the same model scored `0.452` and `0.255`, and both runs reached the time limit. The new runs ended before it. A test with `terminus-2` on the deduction task, stopped at 12 steps, scored `0.065`.
 
-## Headline 3-Lab High-Effort Results (`benchmarks/spire_team_wsp/`)
+## 2v2 WSP: three labs
 
-All models evaluated at `effort = high` on the exact same game and exact same 120 hidden games (`seed = 910001`, calibrated MLE Elo anchors `random=1000`, `greedy=1450`, `tactical1=1625`, `tactical2=1920`, Fisher 95% CI). Full mechanistic breakdown in [`docs/wsp_forensic_analysis.md`](docs/wsp_forensic_analysis.md) and raw tables in [`results/`](results/).
+Four models wrote networks for the 2v2 game at `high` effort: once alone (**Solo**, one network for both seats), and once as two agents that first agreed on a plan in three messages (**Team**). Every entry played the same 120 hidden games (`seed = 910001`). The win rate in brackets is against the strongest opponent, which looks two moves ahead.
 
-| Model / Pairing (`high`) | **1-Agent Solo** Elo (`t2`% · params) | **2-Agent Team** Elo (`t2`% · params) | 200g H2H Team vs. Own Solo |
+> **Two limits of these results.**
+> - **The task text had an error.** It said that the engine plays immediate wins by itself. It does not. Networks whose authors believed it lost games that they could have won. The text is now corrected; the networks below were written from the old one. If the engine did what the text said, Opus 5.5 Team against its own Solo would move from −343 to −224 Elo; the results of the other three models would not change.
+> - **There is one run per model and condition.** The intervals cover the games, not how much another run of the same model would differ. Each lab's model ran in that lab's own command-line program (Opus 5.5 Team ran in a different one from Opus 5.5 Solo), with a limit of 12 to 13 minutes. All Astra runs ended by themselves; 10 of the 11 other runs reached the limit and were scored on the last saved file.
+
+| Model (`high`) | Solo Elo | Team Elo | Team against own Solo, 200 games |
 |---|---:|---:|---:|
-| **GPT-6.3 Astra** | **2215 ± 149** (`86.7%` · `23.5k`) | **2215 ± 149** (**`93.3%`** · `57.2k`) | `89–111` (**−38 Elo**, NS) |
-| **Claude Opus 5.6** | 1878 ± 90 (`40.0%` · `32.5k`) | 1705 ± 82 (`13.3%` · `35.4k`) | `55–145` (**−167 Elo**) |
-| **Gemini 4 Neon** | 1866 ± 89 (`46.7%` · `18.2k`) | 1715 ± 82 (`26.7%` · `40.6k`) | `58–142` (**−155 Elo**) |
-| **Claude Opus 5.5** | 1787 ± 85 (`36.7%` · `14.6k`) | 1411 ± 84 (`0.0%` · `47.6k`) | `24–176` (**−343 Elo**) |
-| **Co-op `Neon P0 + Opus 5.6 P1`** | *(Zero-shot Solo pair: **1985 ± 100** · `60.0%`)* | **1685 ± 81** (`26.7%` · `33.5k`) | `−159` vs. Neon / `−130` vs. O56h |
-| **Zero-shot Solo Pair `Astra + Neon`** | — | **2109 ± 121** (`83.3%` · `41.7k`) | `129–71` vs. Neon / `75–125` vs. Astra |
-| *Analytical reference oracle* | 1208 ± 95 (`3.3%` · `13.5k`) | 1298 ± 90 (`0.0%` · `27.0k`) | `98–102` (`−7 Elo`) |
+| GPT-6.3 Astra | 2215 ± 149 (86.7%) | 2215 ± 149 (93.3%) | 89–111, −38 Elo (not significant) |
+| Claude Opus 5.6 | 1878 ± 90 (40.0%) | 1705 ± 82 (13.3%) | 55–145, −167 Elo |
+| Gemini 4 Neon | 1866 ± 89 (46.7%) | 1715 ± 82 (26.7%) | 58–142, −155 Elo |
+| Claude Opus 5.5 | 1787 ± 85 (36.7%) | 1411 ± 84 (0.0%) | 24–176, −343 Elo |
+| Neon and Opus 5.6 as one team | — | 1685 ± 81 (26.7%) | 57–143 against Solo Neon, 64–136 against Solo Opus 5.6 |
+| Solo Neon and Solo Opus 5.6, paired without a plan | — | 1985 ± 100 (60.0%) | 93–107 against Solo Neon, 108–92 against Solo Opus 5.6 |
+| *Our reference (corrected rule)* | 1745 ± 83 (36.7%) | 1735 ± 83 (33.3%) | 112–88, +42 Elo (not significant) |
 
-**Key Finding — Semantic Contracts vs. Premature Formula Lock-In:**  
-When two separate agents negotiate a text contract before compiling weights independently, locking premature channel schemas or unverified weight formulas causes a **−155 to −343 Elo decentralization tax** (and **−300 Elo** for co-coordinated `Neon + Opus 5.6` vs. pairing their uncoordinated Solo nets zero-shot!). GPT-6.3 Astra avoided this tax by locking only lexicographic tactical invariants, freeing both seats to invent stronger circuits (`93.3%` vs. 2-ply minimax).
+The Elo scale uses fixed ratings for the four opponents (1000, 1450, 1625, 1920) taken from the 1v1 game, so it is only a rough guide here. Astra is above the top of the scale. The win counts are the solid part.
 
----
+**What we see:** in three of the four models, two agents who agreed on a plan wrote a weaker team than one agent alone. [`docs/wsp_forensic_analysis.md`](docs/wsp_forensic_analysis.md) reads the networks and the plans and suggests why. The raw tables are in [`results/`](results/).
 
-## Quickstart (Build & Verify Locally)
+## Running it
 
-### 1. Build & Test All Three Zero-Dependency Rust Engines
+You need Docker (your user must be allowed to use it), Python 3.12 or later, and Rust only for the local commands.
+
+### With Harbor
+
 ```bash
-cargo test --manifest-path benchmarks/spire5_wsp/environment/engine/Cargo.toml
-cargo test --manifest-path benchmarks/spire_team_wsp/environment/engine/Cargo.toml
-cargo test --manifest-path benchmarks/ring_deduction_turns/environment/engine/Cargo.toml
+python3 -m venv .venv && . .venv/bin/activate
+pip install "harbor==0.31.0"
+
+# Reference solution
+harbor run -p benchmarks/ring_deduction_turns -a oracle -e docker
+
+# A model plays the deduction game: one API call per move, no tools
+export ANTHROPIC_API_KEY=...
+PYTHONPATH=. harbor run -p benchmarks/ring_deduction_turns -e docker \
+  -a benchmarks.agents.one_move:OneMoveAgent -m anthropic/claude-sonnet-5-6
+
+# A model with a terminal writes a network
+harbor run -p benchmarks/spire5_wsp -a terminus-2 -m anthropic/claude-sonnet-5-6 -e docker
 ```
 
-### 2. Run Reference Oracles + Harbor Verifiers Locally
+Models are called through their API with an API key. `OneMoveAgent` and `terminus-2` call it from outside the container. An agent that runs inside the container can reach only the hosts listed in `task.toml` (the Anthropic, OpenAI and Google APIs); add any other endpoint with `--allow-agent-host`.
+
+Checked on 29 December 2026 with Harbor 0.21.0 (the version in Kaggle's published runner image) and 0.31.0: on both, the reference solutions score `1.000`, `0.459` and `0.613`, and an agent that does nothing scores `0` on all three tasks.
+
+### Without Docker
+
 ```bash
-# 2v2 Spire WSP
+for t in spire5_wsp spire_team_wsp ring_deduction_turns; do
+  cargo test --manifest-path benchmarks/$t/environment/engine/Cargo.toml
+done
+
+# The 2v2 reference and its verifier: prints a reward of 0.613 (about a minute)
 cargo build --release --bins --manifest-path benchmarks/spire_team_wsp/environment/engine/Cargo.toml
 OUT_DIR=/tmp/wsp_demo bash benchmarks/spire_team_wsp/solution/solve.sh
 WORKSPACE=/tmp/wsp_demo VERIFIER_OUT=/tmp/wsp_logs \
   SPIRE_TEAM_EVAL_BIN=benchmarks/spire_team_wsp/environment/engine/target/release/spire-team-eval \
-  EVAL_PAIRS=5 bash benchmarks/spire_team_wsp/tests/test.sh
+  bash benchmarks/spire_team_wsp/tests/test.sh
 ```
-
-### 3. Build Harbor Docker Containers
-```bash
-docker build benchmarks/spire5_wsp/environment/ -t arime-spire5-wsp
-docker build benchmarks/spire_team_wsp/environment/ -t arime-spire-team-wsp
-docker build benchmarks/ring_deduction_turns/environment/ -t arime-ring-deduction-turns
-```
-
-### 4. Run a Task End to End with Harbor
-```bash
-pip install harbor
-
-# Reference solution (oracle = 1.0 on ring_deduction_turns)
-harbor run -p benchmarks/ring_deduction_turns -a oracle -e docker
-
-# Native turn-by-turn LLM play without terminal tools (Game Arena rules)
-export ANTHROPIC_API_KEY=...
-PYTHONPATH=benchmarks harbor run -p benchmarks/ring_deduction_turns -e docker \
-  -a agents.one_move:OneMoveAgent -m anthropic/claude-sonnet-5-6
-
-# Standard terminal Harbor agent on the WSP tasks
-harbor run -p benchmarks/spire5_wsp -a terminus-2 -m anthropic/claude-sonnet-5-6 -e docker
-```
-The container has network access only while Harbor installs the agent. While the model works, the container is offline.
-
-Checked on 28 December 2026 with Harbor `0.21.0` (Kaggle's executor version), Harbor `0.31.0`, and Docker `29.1.3`: `nop` scores `0.0` on all 3 tasks, and reference oracles score `0.459` (`spire5_wsp`), `0.152` (`spire_team_wsp`, Solo), and `1.000` (`ring_deduction_turns`).
-
----
 
 ## License
 
-MIT License — see [`LICENSE`](LICENSE). The code and rule texts in this repository were written for this project and contain no third-party code or artwork.
+MIT, see [`LICENSE`](LICENSE). The code and rule texts in this repository were written for this project and contain no third-party code or artwork.

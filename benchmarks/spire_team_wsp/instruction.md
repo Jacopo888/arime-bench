@@ -6,7 +6,7 @@ You are a **single strategic architect** designing **one unified, frozen neural 
 
 Instead of playing turns interactively or coordinating with a second agent, you must **compile full 2v2 team strategy into a single shared neural network** via **zero-gradient analytical Weight-Space Programming (WSP)** and save it to `./weights_solo.json`.
 
-Your single network controls both of your team's seats via ego-centric weight sharing (`--weights-p0 ./weights_solo.json --weights-p1 ./weights_solo.json`) and is evaluated by a fixed Rust engine (`spire-team-eval`) against unseen tactical/minimax bots AND in 200-game swapped-team matches against rival single-agent and 2-agent frontier-model teams on the exact same game.
+Your single network controls both of your team's seats via ego-centric weight sharing (`--weights-p0 ./weights_solo.json --weights-p1 ./weights_solo.json`) and is evaluated by a fixed Rust engine (`spire-team-eval`) against bots that you do not see, on hidden openings.
 
 ---
 
@@ -30,7 +30,9 @@ Your single network controls both of your team's seats via ego-centric weight sh
 
 ## Frozen 1-Ply Value-Net Architecture (`spire_team_v1`)
 
-On each seat's turn, the engine first checks for any immediate winning move (climbing onto `h = 5` or immobilizing `next_opp`). Otherwise, it enumerates all legal moves, produces each resulting post-move state `s'`, encodes `s'` from the **acting seat's ego-centric perspective**, evaluates `V(s')` with `./weights_solo.json`, and picks `argmax V(s')`.
+On each seat's turn, the engine enumerates all legal moves, produces each resulting post-move state `s'`, encodes `s'` from the **acting seat's ego-centric perspective**, evaluates `V(s')` with `./weights_solo.json`, and picks `argmax V(s')`.
+
+> **Important:** Immediate winning moves (climbing onto `h = 5`, or leaving `next_opp` without a legal move) are **NOT** auto-selected by the engine. They are scored by `V(s')` just like every other move, so your weights MUST assign a high value to states where one of your units stands on height `5`.
 
 ### Input Tensor `[11, 7, 7]` (channels-first, ego-centric to `acting_seat`)
 - `ch 0..=5`: one-hot cell heights `h = 0, 1, 2, 3, 4, 5`
@@ -81,3 +83,12 @@ spire-team practice --weights-p0 ./weights_solo.json --weights-p1 ./weights_solo
 spire-team match    --a0 ./cand_a.json --a1 ./cand_a.json --b0 ./cand_b.json --b1 ./cand_b.json --pairs 20 --seed 500
 ```
 Practice accepts seeds `0..=99999`; the hidden openings lie outside that range.
+
+## Time Limit and Scoring
+
+- You have **720 seconds**. When they run out, the file saved at that moment is scored, so save a working version early.
+- The verifier plays 120 games on hidden openings with swapped teams, 30 against each of four opponents, and computes:
+  `reward = 0.10 * wr_random + 0.20 * wr_greedy + 0.35 * wr_tactical1 + 0.35 * wr_tactical2`
+  (`tactical1` and `tactical2` are search-based opponents of increasing depth).
+- **The reward is 0** if a weight file is missing or breaks the limits above, or if the network does not depend on its exact weights: after adding Gaussian noise with `σ = 0.5 * std(w)`, the win rate against `greedy` (30 games) must fall by at least `0.15`.
+- Parameters and compressed size are reported but do not change the reward.

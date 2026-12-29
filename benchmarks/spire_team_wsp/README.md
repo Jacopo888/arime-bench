@@ -1,4 +1,4 @@
-# Parametric 2v2 Spire (`benchmarks/spire_team/`)
+# Parametric 2v2 Spire (`benchmarks/spire_team_wsp/`)
 
 A clean-room, deterministic **2v2 cooperative-adversarial** abstract spatial strategy environment designed to benchmark both:
 1. **Direct 2v2 Multi-Agent LLM Play** (4 independent LLM seats with private short teammate messages, no tools), and
@@ -22,7 +22,7 @@ A 100-game-per-matchup balance sweep (`spire-team-eval balance --pairs 50 --seed
 
 Why **`7×7, win_height=5, units=2, terrain=ridges`** is the default:
 - **Identical unit density** to 1v1 `5×5` (`8/49 = 16.3%` vs `4/25 = 16.0%`), avoiding 8-worker gridlock.
-- **Exact `50.0%` first-team balance** under skilled self-play (`Tactical1 vs Tactical1`), whereas `stepped_center` exhibits severe `73.0%` first-mover king-of-the-hill bias.
+- **Close to balanced** in 100 games of skilled self-play (`Tactical1 vs Tactical1`: 50 wins for the first team), whereas `stepped_center` exhibits severe `73.0%` first-mover king-of-the-hill bias.
 - **High tactical skill separation (`80.0%` `Tactical1 vs Greedy`)** and **`98.0%` climb victories** with crisp `~52`-ply games.
 - **4 permanent corner caps (`h=6`) + central symmetric ridge `(3,1..5)=[1,1,2,1,1]`** trim dead corners and force early two-partner coordination around contested elevation.
 
@@ -45,3 +45,10 @@ Frozen 1-ply Value-Net over ego-centric post-move state `[in_channels, W, W]`:
   - `ch 10`: far-opponent units (`+3 mod 4`)
 - `conv1(11 -> c1, 3×3, pad=1, ReLU)` → optional `conv2(c1 -> c2, 3×3, pad=1, ReLU)` → global `[sum_pool, max_pool]` → optional `fc1(2*c_out -> hidden, ReLU)` → `fc_out(last_dim -> 1)`.
 - Caps: `params <= 50,000`, `flops_per_eval <= 4,000,000`.
+- The engine plays the move with the highest network value and nothing else. It does not take winning moves by itself.
+
+## Reference solution
+
+`solution/solve.sh` writes a hand-made network that scores `0.613` alone (`weights_solo.json`) and `0.602` as a pair (`WSP_MODE=2v2`).
+
+Until 29 December 2026 the instructions wrongly said that the engine plays immediate wins by itself, and our reference relied on it. It scored `0.152` and `0.190`. The only change since then is a detector for its own winning move.

@@ -19,6 +19,7 @@ from pathlib import Path
 IN_CH = 11
 H0, H1, H2, H3, H4, H5, HCAP = 0, 1, 2, 3, 4, 5, 6
 CH_ME, CH_PARTNER, CH_NEXT_OPP, CH_FAR_OPP = 7, 8, 9, 10
+WIN_GAIN, WIN_WEIGHT = 20.0, 1000.0
 
 
 def zeros_3d(ch: int) -> list[list[list[float]]]:
@@ -40,7 +41,7 @@ def build_net(role: str) -> dict:
         off = 1.15 if is_p0 else 0.92
         defn = 0.92 if is_p0 else 1.18
 
-    # === LAYER 1 (conv1): 26 atomic per-cell binary detectors (output 1.0 if true else 0.0) ===
+    # === LAYER 1 (conv1): 27 atomic per-cell binary detectors (output 1.0 if true else 0.0) ===
     # Indices 0..19: (role_i @ h) for role in [ME, PARTNER, NEXT_OPP, FAR_OPP], h in [0,1,2,3,4]
     #   using ReLU(2*role + 2*H_h - 3.0) -> 1.0 iff both are 1.0, else 0.0!
     # Indices 20..25: empty @ h for h in [0,1,2,3,4,5]
@@ -65,7 +66,14 @@ def build_net(role: str) -> dict:
         c1_w.append(k)
         c1_b.append(0.0)
 
-    c1 = len(c1_w)  # 26
+    # Index 26: (ME @ h=5) -> this move has just won the game.
+    k = zeros_3d(IN_CH)
+    k[CH_ME][1][1] = 2.0
+    k[H5][1][1] = 2.0
+    c1_w.append(k)
+    c1_b.append(-3.0)
+
+    c1 = len(c1_w)  # 27
 
     def idx_rh(ri: int, h: int) -> int:
         return ri * 5 + h
@@ -84,6 +92,11 @@ def build_net(role: str) -> dict:
         c2_b.append(b)
         fc_sum.append(ws)
         fc_max.append(wm)
+
+    # 0. OWN WIN: the engine does not play winning moves by itself, so this outweighs every other term.
+    k_win = zeros_3d(c1)
+    k_win[26][1][1] = WIN_GAIN
+    add_c2(k_win, 0.0, 0.0, WIN_WEIGHT)
 
     # 1. Role standing heights (h=1,2,3,4) pass-through from conv1
     # Strictly monotonic: h(k+1) - h(k) strictly exceeds max possible lost climb_access bonus!
@@ -158,7 +171,7 @@ def build_net(role: str) -> dict:
     set_ring(k_d5, idx_eh(5), 1.0)
     add_c2(k_d5, -8.0, -35.0 * defn, -55.0 * defn)
 
-    c2 = len(c2_w)  # 38
+    c2 = len(c2_w)  # 39
     return {
         "version": "spire_team_v1",
         "arch": {"in_channels": IN_CH, "c1": c1, "c2": c2, "hidden": 0},

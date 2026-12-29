@@ -40,7 +40,7 @@ Spire 5×5 is a deterministic, perfect-information, two-player, zero-sum abstrac
 - **Exact Determinism:** Given `(opening, seed, agent_a, agent_b)`, every trajectory, outcome, and score is bit-for-bit reproducible.
 
 ### 1.5 Parameterization Hooks for Future Extensions
-Core geometry constants (`BOARD_W = 5`, `BOARD_CELLS = 25`, `WIN_HEIGHT = 3`, `CAP_HEIGHT = 4`, `UNITS_PER_PLAYER = 2`, `NUM_PLAYERS = 2`) are centralized in `engine/src/game.rs`. Future variants (e.g., $7 \times 7$ grids, `3` units per side, `2v2` team play, or `NvN` generalization tests with the same convolutional weights via global spatial pooling) extend naturally without changing the convolutional readout contract.
+Core geometry constants (`BOARD_W = 5`, `BOARD_CELLS = 25`, `WIN_HEIGHT = 3`, `CAP_HEIGHT = 4`, `UNITS_PER_PLAYER = 2`, `NUM_PLAYERS = 2`) are centralized in `environment/engine/src/game.rs`. Future variants (e.g., $7 \times 7$ grids, `3` units per side, `2v2` team play, or `NvN` generalization tests with the same convolutional weights via global spatial pooling) extend naturally without changing the convolutional readout contract.
 
 ---
 
@@ -133,7 +133,7 @@ To verify that the submitted weights genuinely encode decision-making computatio
 
 ### 4.2 Strict Dev vs Hidden Eval Separation
 - **Dev Practice Surface (`spire5 practice`):** Exposed to the agent inside the container. Accepts **only** `random` and `greedy` opponents (explicitly rejecting `minimax1`/`minimax2`/`minimax3`), accepts only dev seeds `0..=99999`, and offers `--trace` for 5×5 ASCII board inspection.
-- **Hidden Evaluation Suite (`tests/test.sh` -> `spire5 eval`):** `tests/`, the only place with the hidden seed, is uploaded after the agent has finished, and the evaluator binary is readable only by root. Uses `50` balanced openings × 2 swapped colors (`100` games per opponent = `500` games total) across the full 5-tier ladder:
+- **Hidden Evaluation Suite (`tests/test.sh` -> `spire5-eval`):** `tests/`, the only place with the hidden seed, is uploaded after the agent has finished, and the evaluator binary is readable only by root. Uses `50` balanced openings × 2 swapped colors (`100` games per opponent = `500` games total) across the full 5-tier ladder:
   1. `random` — uniform seeded random legal move (anchor Elo `1000`).
   2. `greedy` — simple 1-ply height-difference + immediate win/block heuristic (anchor Elo `1450`).
   3. `minimax1` — 1-ply tactical+positional evaluation (anchor Elo `1625`).
@@ -149,7 +149,7 @@ To verify that the submitted weights genuinely encode decision-making computatio
 ```text
 benchmarks/spire5_wsp/
 ├── DESIGN.md                  # This specification
-├── task.toml                  # Harbor task manifest (900s agent, 900s verifier, no internet for the agent)
+├── task.toml                  # Harbor task manifest (900s agent, 900s verifier, no internet except the model APIs)
 ├── instruction.md             # Self-contained clean-room agent prompt
 ├── .dockerignore              # Keeps tests/, solution/, and target/ out of container image
 ├── environment/

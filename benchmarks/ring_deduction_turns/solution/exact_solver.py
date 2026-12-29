@@ -1,9 +1,13 @@
-"""Exact CSP + Information-Gain-per-Time-Unit reference oracle for 10-Sector Ring Deduction."""
+"""Exact player: solves the puzzles through `play`, knowing only what a player sees.
+
+It keeps every ring that fits the results so far and picks the move with the most information per
+time unit. It is the player to compare with (0.785); `solve.sh` only replays recorded answers.
+"""
 from __future__ import annotations
 
 import json
 import math
-import sys
+import subprocess
 from collections import Counter
 from itertools import combinations
 
@@ -128,11 +132,12 @@ def survey_cost(length: int) -> int:
     return 4 if length <= 2 else (3 if length <= 4 else 2)
 
 
-def main() -> None:
-    line = sys.stdin.readline()
-    if not line:
-        return
-    obs = json.loads(line)
+def play(*move: str) -> dict:
+    return json.loads(subprocess.run(["play", *move], check=True, capture_output=True, text=True).stdout)
+
+
+def solve_puzzle(obs: dict) -> dict:
+    """Play one puzzle to its end and return the state that follows it."""
     candidates = build_universe()
 
     for excl in obs["starting_exclusions"]:
@@ -157,9 +162,7 @@ def main() -> None:
         # Ready to locate when solution is uniquely determined or remaining budget cannot gain info
         if len(sols) == 1 or rem_time < 2:
             action = {"type": "locate", "sector": best_sol[0], "left": best_sol[1], "right": best_sol[2]}
-            print(json.dumps(action), flush=True)
-            sys.stdin.readline()
-            return
+            return play(json.dumps(action))
 
         # If all remaining candidates share the exact same apparent board, unlock audit immediately!
         app_boards = {(b[0], b[1], b[2], b[3] | b[4]) for b in candidates}
@@ -237,13 +240,10 @@ def main() -> None:
 
             action = best_act
 
-        print(json.dumps(action), flush=True)
-        resp_line = sys.stdin.readline()
-        if not resp_line:
-            return
-        resp = json.loads(resp_line)
-        if resp.get("done"):
-            return
+        state = play(json.dumps(action))
+        if state["done"] or state["puzzle"] != obs["puzzle"]:
+            return state
+        resp = state["history"][-1]["result"]
         time_used = int(resp.get("time_used", time_used))
         probes_used = int(resp.get("probes_used", probes_used))
         act_t = resp.get("action")
@@ -271,4 +271,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    state = play()
+    while not state["done"]:
+        state = solve_puzzle(state)

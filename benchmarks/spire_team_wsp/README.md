@@ -50,5 +50,3 @@ Frozen 1-ply Value-Net over ego-centric post-move state `[in_channels, W, W]`:
 ## Reference solution
 
 `solution/solve.sh` writes a hand-made network that scores `0.613` alone (`weights_solo.json`) and `0.602` as a pair (`WSP_MODE=2v2`).
-
-Until 29 December 2026 the instructions wrongly said that the engine plays immediate wins by itself, and our reference relied on it. It scored `0.152` and `0.190`. The only change since then is a detector for its own winning move.

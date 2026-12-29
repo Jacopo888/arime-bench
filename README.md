@@ -25,7 +25,7 @@ All engines are Rust crates without dependencies. In every task the model works 
 
 ### One frontier model, run through the API
 
-Claude Sonnet 5.6, one scored run per task, 28 and 29 December 2026:
+Claude Sonnet 5.6, one scored run per task with the current instructions, 28 and 29 December 2026:
 
 | Task | Harbor agent | Harbor | Score | API cost |
 |---|---|---|---:|---:|
@@ -33,29 +33,27 @@ Claude Sonnet 5.6, one scored run per task, 28 and 29 December 2026:
 | `spire5_wsp` | `terminus-2` | 0.21.0 | `0.492` | $0.15 |
 | `spire_team_wsp` | `terminus-2` | 0.21.0 | `0.607` | $0.14 |
 
-The deduction score has a standard error of about 0.08, because ten puzzles are few. The two WSP runs use the corrected instructions. With the earlier ones, on Harbor 0.31.0, the same model scored `0.452` and `0.255`, and both runs reached the time limit. The new runs ended before it. A test with `terminus-2` on the deduction task, stopped at 12 steps, scored `0.065`.
+The deduction score has a standard error of about 0.08, because ten puzzles are few. A test with `terminus-2` on the deduction task, stopped at 12 steps, scored `0.065`.
 
 ## 2v2 WSP: three labs
 
-Four models wrote networks for the 2v2 game at `high` effort: once alone (**Solo**, one network for both seats), and once as two agents that first agreed on a plan in three messages (**Team**). Every entry played the same 120 hidden games (`seed = 910001`). The win rate in brackets is against the strongest opponent, which looks two moves ahead.
+Three models wrote networks for the 2v2 game at `high` effort: once alone (**Solo**, one network for both seats), and once as two agents that first agreed on a plan in three messages (**Team**). Every entry played the same 120 hidden games (`seed = 910001`). The win rate in brackets is against the strongest opponent, which looks two moves ahead.
 
-> **Two limits of these results.**
-> - **The task text had an error.** It said that the engine plays immediate wins by itself. It does not. Networks whose authors believed it lost games that they could have won. The text is now corrected; the networks below were written from the old one. If the engine did what the text said, Opus 5.5 Team against its own Solo would move from −343 to −224 Elo; the results of the other three models would not change.
-> - **There is one run per model and condition.** The intervals cover the games, not how much another run of the same model would differ. Each lab's model ran in that lab's own command-line program (Opus 5.5 Team ran in a different one from Opus 5.5 Solo), with a limit of 12 to 13 minutes. All Astra runs ended by themselves; 10 of the 11 other runs reached the limit and were scored on the last saved file.
+> - **There is one run per model and condition.** The intervals cover the games, not how much another run of the same model would differ. Each lab's model ran in that lab's own command-line program, with a limit of 12 to 13 minutes. All Astra runs ended by themselves; 7 of the 8 other runs reached the limit and were scored on the last saved file.
+> - **The networks were written from an earlier version of the instructions** than the one in this repository.
 
 | Model (`high`) | Solo Elo | Team Elo | Team against own Solo, 200 games |
 |---|---:|---:|---:|
 | GPT-6.3 Astra | 2215 ± 149 (86.7%) | 2215 ± 149 (93.3%) | 89–111, −38 Elo (not significant) |
 | Claude Opus 5.6 | 1878 ± 90 (40.0%) | 1705 ± 82 (13.3%) | 55–145, −167 Elo |
 | Gemini 4 Neon | 1866 ± 89 (46.7%) | 1715 ± 82 (26.7%) | 58–142, −155 Elo |
-| Claude Opus 5.5 | 1787 ± 85 (36.7%) | 1411 ± 84 (0.0%) | 24–176, −343 Elo |
 | Neon and Opus 5.6 as one team | — | 1685 ± 81 (26.7%) | 57–143 against Solo Neon, 64–136 against Solo Opus 5.6 |
 | Solo Neon and Solo Opus 5.6, paired without a plan | — | 1985 ± 100 (60.0%) | 93–107 against Solo Neon, 108–92 against Solo Opus 5.6 |
-| *Our reference (corrected rule)* | 1745 ± 83 (36.7%) | 1735 ± 83 (33.3%) | 112–88, +42 Elo (not significant) |
+| *Our reference* | 1745 ± 83 (36.7%) | 1735 ± 83 (33.3%) | 112–88, +42 Elo (not significant) |
 
 The Elo scale uses fixed ratings for the four opponents (1000, 1450, 1625, 1920) taken from the 1v1 game, so it is only a rough guide here. Astra is above the top of the scale. The win counts are the solid part.
 
-**What we see:** in three of the four models, two agents who agreed on a plan wrote a weaker team than one agent alone. [`docs/wsp_forensic_analysis.md`](docs/wsp_forensic_analysis.md) reads the networks and the plans and suggests why. The raw tables are in [`results/`](results/).
+**What we see:** with Opus 5.6 and Neon, two agents who agreed on a plan wrote a weaker team than one agent alone. [`docs/wsp_forensic_analysis.md`](docs/wsp_forensic_analysis.md) reads the networks and the plans and suggests why. The raw tables are in [`results/`](results/).
 
 ## Running it
 

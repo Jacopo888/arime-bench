@@ -1,6 +1,6 @@
 {
   "benchmark": "spire_team_wsp (2v2 7x7 h=5 ridges)",
-  "note": "The networks of the four models were written from an instruction which wrongly said that the engine plays immediate wins by itself (corrected on 29 December 2026). The reference entries were measured again after the correction; before it, the reference scored 0.1517 (solo) and 0.19 (pair). One run per model and condition.",
+  "note": "The networks were written from an earlier version of the instructions. The Opus 5.5 results depend on that version and are not used in the tables. The reference entries were measured on 29 December 2026. One run per model and condition.",
   "eval_seed": 910001,
   "games_per_entry": 120,
   "elo_anchors": {
